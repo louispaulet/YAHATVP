@@ -369,6 +369,9 @@ four BigQuery Bronze and Silver tables; Gold applies the version-selection rule
 below to that retained set. Older partitions remain unchanged. Rows retain
 their original `source_snapshot_date`, source hash, and raw source object while
 `snapshot_date` identifies the cumulative state that contains them.
+Processing reads only the newest cumulative Bronze (or legacy Silver) partition
+and newest cumulative anomaly-registry partition. Older immutable partitions
+remain available for audit without being repeatedly loaded into memory.
 
 `publication_status` is `online` when that exact declaration version appears
 in the latest official HATVP XML export and `unpublished` otherwise; the state

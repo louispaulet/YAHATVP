@@ -6,20 +6,22 @@ and earlier TODO archives.
 
 ## Current status
 
-The latest fully processed production snapshot is 2026-11-02. The changed
-2026-11-16 HATVP source files are safely archived, but that run exhausted the
-32 GiB Cloud Run limit before Silver and BigQuery. `state/latest.json` remains
-at 2026-11-02. The targeted repairs pass the full local CI sequence; review
-the [investigation report](reports/03-validation/2026-11-21-ingestion-quality-alert-investigation.md)
-for evidence and follow-up.
+The latest fully processed production snapshot is 2026-11-02. The official
+source changed on 2026-11-16 and is safely archived. The scheduled runs on
+2026-11-16, 2026-11-23, and 2026-11-30 each exhausted the 32 GiB Cloud Run
+limit before Silver and BigQuery; `state/latest.json` remains at 2026-11-02.
+The fix in `codex/fix-cumulative-history-loading` reads only the newest
+cumulative Bronze and registry partitions. Full local CI passed; PR checks,
+deployment, and a production replay are still pending. See the
+[November investigation](reports/03-validation/2026-11-21-ingestion-quality-alert-investigation.md)
+for earlier evidence.
 
 ## Open work
 
-- [ ] Review the normal scheduled execution on 2026-11-23 (06:00 UTC): all 13
-  BigQuery tables, `pipeline_complete`,
-  `state/latest.json` advancing after full success, preserved Silver
-  publication/search behavior, and no new memory failure. Do not start a
-  manual replay without explicit production approval.
+- [ ] After PR checks pass and the fix deploys, run the user-authorized
+  production replay. Verify all 13 BigQuery tables, `pipeline_complete`,
+  `state/latest.json` advancing only after success, preserved cumulative
+  publication/search behavior, and no memory-limit failure.
 - [ ] Continue human review of duplicate declaration IDs, repeated names,
   negative values, and statistical outliers. Preserve source evidence and
   follow up with HATVP where warranted.

@@ -13,7 +13,7 @@ HISTORY_TABLES = ("declarations", "people", "incomes", "assets")
 
 
 def load_bronze_history(store: ArtifactStore) -> dict[str, list[dict[str, Any]]]:
-    """Load Bronze history and use legacy Silver only when Bronze is absent."""
+    """Load the latest cumulative Bronze state, falling back to legacy Silver."""
 
     history: dict[str, list[dict[str, Any]]] = {name: [] for name in HISTORY_TABLES}
     list_paths = getattr(store, "list_paths", None)
@@ -29,35 +29,39 @@ def load_bronze_history(store: ArtifactStore) -> dict[str, list[dict[str, Any]]]
 
 
 def _preferred_history_paths(bronze: list[str], silver: list[str]) -> list[str]:
-    """Prefer Bronze per snapshot while retaining Silver-only legacy data."""
+    """Load only the newest cumulative state, preferring Bronze on a date tie."""
 
-    preferred = {
-        next(
-            (
-                part.partition("=")[2]
-                for part in path.split("/")
-                if part.startswith("snapshot_date=")
-            ),
-            f"{layer}:{path}",
-        ): path
-        for layer, paths in (("silver", silver), ("bronze", bronze))
-        for path in paths
-        if path.endswith("data.parquet")
-    }
-    return sorted(preferred.values())
+    preferred = {}
+    for layer, paths in (("silver", silver), ("bronze", bronze)):
+        for path in paths:
+            snapshot = next(
+                (
+                    part.partition("=")[2]
+                    for part in path.split("/")
+                    if part.startswith("snapshot_date=")
+                ),
+                None,
+            )
+            if path.endswith("data.parquet") and snapshot:
+                if snapshot not in preferred or layer == "bronze":
+                    preferred[snapshot] = path
+    if preferred:
+        return [preferred[max(preferred)]]
+    return sorted(path for path in bronze if path.endswith("data.parquet")) or sorted(
+        path for path in silver if path.endswith("data.parquet")
+    )
 
 
 def load_registry(store: ArtifactStore) -> list[dict[str, Any]]:
-    """Load retained registry partitions for idempotent lifecycle updates."""
+    """Load the latest cumulative registry state for lifecycle updates."""
 
     list_paths = getattr(store, "list_paths", None)
     if list_paths is None:
         return []
-    rows: list[dict[str, Any]] = []
-    for path in sorted(list_paths("anomaly_registry/")):
-        if path.endswith("data.parquet"):
-            rows.extend(_read_partition(store, path))
-    return _latest_registry_rows(rows)
+    paths = sorted(
+        path for path in list_paths("anomaly_registry/") if path.endswith("data.parquet")
+    )
+    return _latest_registry_rows(_read_partition(store, paths[-1])) if paths else []
 
 
 def _read_partition(store: ArtifactStore, path: str) -> list[dict[str, Any]]:
@@ -86,7 +90,7 @@ def history_row_count(history: dict[str, list[dict[str, Any]]]) -> int:
 
 
 def _latest_registry_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Collapse repeated partition copies by stable anomaly key."""
+    """Collapse duplicate anomaly keys within a cumulative state partition."""
 
     latest: dict[str, dict[str, Any]] = {}
     for row in rows:
