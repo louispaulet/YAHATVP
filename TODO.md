@@ -6,22 +6,23 @@ and earlier TODO archives.
 
 ## Current status
 
-The latest fully processed production snapshot is 2026-11-02. The official
-source changed on 2026-11-16 and is safely archived. The scheduled runs on
-2026-11-16, 2026-11-23, and 2026-11-30 each exhausted the 32 GiB Cloud Run
-limit before Silver and BigQuery; `state/latest.json` remains at 2026-11-02.
-The fix in `codex/fix-cumulative-history-loading` reads only the newest
-cumulative Bronze and registry partitions. Full local CI passed; PR checks,
-deployment, and a production replay are still pending. See the
-[November investigation](reports/03-validation/2026-11-21-ingestion-quality-alert-investigation.md)
-for earlier evidence.
+The latest fully processed production snapshot is 2026-12-04. The cumulative
+history-loading fix was merged as PR [#53](https://github.com/louispaulet/YAHATVP/pull/53)
+and deployed; replay `hatvp-ingestion-cgz76` loaded all 13 BigQuery tables and
+advanced `state/latest.json` to 2026-12-04 without a memory-limit failure.
+Quality completed with zero errors and 40,322 warnings (57,575 flagged
+records), so manual quality review remains open. See the
+[December recovery report](reports/03-validation/2026-12-04-cumulative-history-memory-repair.md)
+for deployment and production evidence.
 
 ## Open work
 
-- [ ] After PR checks pass and the fix deploys, run the user-authorized
-  production replay. Verify all 13 BigQuery tables, `pipeline_complete`,
-  `state/latest.json` advancing only after success, preserved cumulative
-  publication/search behavior, and no memory-limit failure.
+- [ ] Review the 2026-12-04 quality report and quarantine records; investigate
+  warning fingerprints and confirm whether the repeated-warning alert can be
+  resolved after the next clean or reviewed snapshot.
+- [ ] Verify the scheduled 2026-12-07 run completes all 13 BigQuery loads,
+  emits `pipeline_complete`, advances state only after success, and avoids the
+  memory limit. Confirm cumulative publication/search behavior remains intact.
 - [ ] Continue human review of duplicate declaration IDs, repeated names,
   negative values, and statistical outliers. Preserve source evidence and
   follow up with HATVP where warranted.
@@ -43,6 +44,13 @@ for earlier evidence.
 
 ## Recent completed work
 
+- [x] Repaired cumulative-history loading in PR #53 and deployed commit
+  `6d3f4d27c7c77e96579347fe3bd55fd8b9fa5a8d`. Production execution
+  `hatvp-ingestion-cgz76` succeeded on 2026-12-04 with no retry, loaded all 13
+  BigQuery tables, and advanced state to 2026-12-04. Quality had zero errors,
+  40,322 warnings, and 57,575 flagged records; the 8-vCPU/32-GiB job already
+  uses the Cloud Run Jobs maximum. See the
+  [recovery report](reports/03-validation/2026-12-04-cumulative-history-memory-repair.md).
 - [x] Investigated Cloud Run failures through 2026-11-16; fixed avoidable
   parsed-table retention during Silver construction and duplicate warning
   alerts for unchanged findings. Full local CI passed: 192 tests, Ruff,

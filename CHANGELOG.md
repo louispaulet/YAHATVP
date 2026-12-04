@@ -3,6 +3,33 @@
 The complete earlier release history is preserved in
 [`documentation_archive/20261121T192159Z_CHANGELOG.md`](documentation_archive/20261121T192159Z_CHANGELOG.md).
 
+## 2026-12-04 — Restore ingestion after cumulative-history memory failures
+
+### Changed
+
+- Load only the newest cumulative Bronze and anomaly-registry partitions
+  during layer construction. Keep immutable historical objects and use the
+  legacy Silver fallback when a Bronze partition is absent.
+- Keep Cloud Run at 8 vCPU and 32 GiB: the job was already at the documented
+  Cloud Run Jobs limits, so the repair reduced history reads instead of
+  attempting an unavailable resize.
+
+### Verified
+
+- PR [#53](https://github.com/louispaulet/YAHATVP/pull/53) merged as
+  `6d3f4d27c7c77e96579347fe3bd55fd8b9fa5a8d`. Local CI passed (191 tests,
+  Ruff check and format, and package build); deployment run
+  [47362424587](https://github.com/louispaulet/YAHATVP/actions/runs/47362424587)
+  passed.
+- Production execution `hatvp-ingestion-cgz76` completed on 2026-12-04 in
+  12m36s with no retry or memory-limit failure. It emitted
+  `pipeline_complete: SUCCESS_WITH_WARNINGS`, loaded all 13 Bronze/Silver/Gold
+  and anomaly-registry tables to BigQuery, and advanced `state/latest.json`
+  from 2026-11-02 to 2026-12-04. Quality recorded zero errors, 40,322
+  warnings, and 57,575 flagged records; human quality review remains open.
+  Details are in the
+  [recovery report](reports/03-validation/2026-12-04-cumulative-history-memory-repair.md).
+
 ## 2026-11-21 — Reduce ingestion memory and repeated quality alerts
 
 ### Changed
