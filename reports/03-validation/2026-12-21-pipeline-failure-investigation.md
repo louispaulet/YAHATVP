@@ -62,6 +62,23 @@ preserved.
 Local verification passed on Python 3.14.7: `uv sync --locked`, Ruff check,
 Ruff format check, `uv build`, and `uv run pytest` (194 passed). The focused
 download/configuration tests passed (16 passed), including server-directed,
-HTTP-date, capped, and exponential retry timing. Deployment and the requested one manual production
-execution remain pending. A successful execution will confirm this run, not
-guarantee that an external HATVP service can never be unavailable again.
+HTTP-date, capped, and exponential retry timing.
+
+GitHub Actions deployment run [50820244712](https://github.com/louispaulet/YAHATVP/actions/runs/50820244712)
+passed tests, deployment configuration, image build, and Cloud Run Job update
+for commit `f84dd5390a327924e53c5fe58d4b3de595522ecd`. The deployed image digest
+is `sha256:59d1607f9dd15d55ab6bceccfb84aa07b1c8bc95c509981f37c81713cd85338c`.
+
+The requested manual production execution `hatvp-ingestion-rmbdl` then
+completed at 2026-12-21 14:20:28 UTC in 16.4 seconds. It downloaded both
+`liste.csv` and `declarations.xml` successfully on attempt 1, logged their
+hashes as equal to `state/latest.json`, and emitted `pipeline_complete: NO_CHANGE`.
+This confirms one successful run after the upstream endpoint
+recovered. No BigQuery tables were rebuilt and state correctly remained at
+2026-12-04 because the source bytes were unchanged. A full 13-table load and
+state advancement remain to be verified on the next changed source snapshot.
+
+This verifies the repaired run once; no client retry policy can guarantee that
+an external HATVP service will never have another persistent outage. The
+bounded retries now leave a transient outage time to recover and preserve the
+last successful state if it does not.

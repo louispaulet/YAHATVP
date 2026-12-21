@@ -17,8 +17,13 @@ The complete earlier release history is preserved in
 ### Verified
 
 - Full local checks passed: `uv sync --locked`, Ruff check and format check,
-  `uv build`, and `uv run pytest` (194 passed). Deployment and one production
-  rerun remain open in `TODO.md`.
+  `uv build`, and `uv run pytest` (194 passed). GitHub Actions run
+  [50820244712](https://github.com/louispaulet/YAHATVP/actions/runs/50820244712)
+  passed and deployed commit `f84dd5390a327924e53c5fe58d4b3de595522ecd`.
+  Manual Cloud Run execution `hatvp-ingestion-rmbdl` then downloaded both
+  sources on the first attempt and emitted `pipeline_complete: NO_CHANGE`;
+  hashes matched the Dec 4 state. The next changed-source processing check
+  remains open in `TODO.md`.
 
 ## 2026-12-04 — Restore ingestion after cumulative-history memory failures
 

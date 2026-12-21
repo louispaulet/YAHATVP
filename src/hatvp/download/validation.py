@@ -1,4 +1,4 @@
-"""Lightweight response validation before a source file is published."""
+"""Download response validation and bounded retry timing helpers."""
 
 from __future__ import annotations
 
