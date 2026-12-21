@@ -13,7 +13,7 @@ def test_packaged_yaml_provides_runtime_and_parser_defaults() -> None:
 
     assert config.version == 1
     assert config.runtime_value("hatvp_prefix") == "hatvp"
-    assert config.runtime_value("download_retries") >= 1
+    assert config.runtime_value("download_retries") == 5
     assert config.runtime_value("person_dob_max_age_years") == 100
     assert config.parser.xml_root == "declarations"
     assert config.parser.csv_delimiter == ";"

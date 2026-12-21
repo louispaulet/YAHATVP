@@ -6,23 +6,22 @@ and earlier TODO archives.
 
 ## Current status
 
-The latest fully processed production snapshot is 2026-12-04. The cumulative
-history-loading fix was merged as PR [#53](https://github.com/louispaulet/YAHATVP/pull/53)
-and deployed; replay `hatvp-ingestion-cgz76` loaded all 13 BigQuery tables and
-advanced `state/latest.json` to 2026-12-04 without a memory-limit failure.
-Quality completed with zero errors and 40,322 warnings (57,575 flagged
-records), so manual quality review remains open. See the
-[December recovery report](reports/03-validation/2026-12-04-cumulative-history-memory-repair.md)
-for deployment and production evidence.
+The latest fully processed production snapshot remains 2026-12-04. The Dec 21
+scheduled execution failed before source archival after HATVP returned HTTP
+503 for `liste.csv`; state did not advance. The downloader now has five
+attempts with exponential backoff and `Retry-After` support. Local checks pass;
+deployment and one production rerun remain pending. See the
+[Dec 21 failure investigation](reports/03-validation/2026-12-21-pipeline-failure-investigation.md).
 
 ## Open work
 
 - [ ] Review the 2026-12-04 quality report and quarantine records; investigate
   warning fingerprints and confirm whether the repeated-warning alert can be
   resolved after the next clean or reviewed snapshot.
-- [ ] Verify the scheduled 2026-12-07 run completes all 13 BigQuery loads,
-  emits `pipeline_complete`, advances state only after success, and avoids the
-  memory limit. Confirm cumulative publication/search behavior remains intact.
+- [ ] Verify the Dec 21 retry repair is deployed and one manual production
+  execution completes all 13 BigQuery loads, emits `pipeline_complete`, and
+  advances state only after success. Confirm cumulative publication/search
+  behavior remains intact.
 - [ ] Continue human review of duplicate declaration IDs, repeated names,
   negative values, and statistical outliers. Preserve source evidence and
   follow up with HATVP where warranted.
@@ -44,6 +43,10 @@ for deployment and production evidence.
 
 ## Recent completed work
 
+- [x] Added bounded exponential backoff, `Retry-After` handling, and three
+  regression tests for transient HATVP download failures. Full local checks
+  pass (194 tests, Ruff, format check, package build). Cloud Run deployment and
+  the authorized production rerun are pending.
 - [x] Repaired cumulative-history loading in PR #53 and deployed commit
   `6d3f4d27c7c77e96579347fe3bd55fd8b9fa5a8d`. Production execution
   `hatvp-ingestion-cgz76` succeeded on 2026-12-04 with no retry, loaded all 13

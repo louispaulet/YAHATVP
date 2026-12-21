@@ -2,7 +2,32 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from pathlib import Path
+
+_RETRY_BACKOFF_BASE_SECONDS = 2.0
+_RETRY_DELAY_CAP_SECONDS = 60.0
+
+
+def retry_delay_seconds(error: Exception, attempt: int) -> float:
+    """Use a valid Retry-After hint or capped exponential backoff."""
+
+    delay = _RETRY_BACKOFF_BASE_SECONDS * (2 ** (attempt - 1))
+    response = getattr(error, "response", None)
+    retry_after = response.headers.get("Retry-After") if response is not None else None
+    if retry_after:
+        try:
+            delay = float(retry_after)
+        except ValueError:
+            try:
+                retry_at = parsedate_to_datetime(retry_after)
+                if retry_at.tzinfo is None:
+                    retry_at = retry_at.replace(tzinfo=UTC)
+                delay = (retry_at - datetime.now(UTC)).total_seconds()
+            except (TypeError, ValueError, OverflowError):
+                pass
+    return min(max(delay, 0.0), _RETRY_DELAY_CAP_SECONDS)
 
 
 def validate_dataset_prefix(path: Path, name: str) -> None:

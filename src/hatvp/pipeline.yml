@@ -9,7 +9,7 @@ runtime:
   user_agent: YAHATVP-ingestion/0.1 (+https://github.com/louispaulet/YAHATVP)
   download_connect_timeout_seconds: 15.0
   download_read_timeout_seconds: 180.0
-  download_retries: 3
+  download_retries: 5
   person_dob_max_age_years: 100
 parser:
   xml_root: declarations

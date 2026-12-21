@@ -3,6 +3,23 @@
 The complete earlier release history is preserved in
 [`documentation_archive/20261121T192159Z_CHANGELOG.md`](documentation_archive/20261121T192159Z_CHANGELOG.md).
 
+## 2026-12-21 — Back off on transient HATVP download failures
+
+### Changed
+
+- Increased source-download attempts from three to five. Failed attempts now
+  wait with capped exponential backoff and use HATVP's `Retry-After` hint when
+  present.
+- Documented the Dec 21 HTTP 503 incident, the ten latest preceding failed
+  executions, and the distinct memory causes in the
+  [investigation report](reports/03-validation/2026-12-21-pipeline-failure-investigation.md).
+
+### Verified
+
+- Full local checks passed: `uv sync --locked`, Ruff check and format check,
+  `uv build`, and `uv run pytest` (194 passed). Deployment and one production
+  rerun remain open in `TODO.md`.
+
 ## 2026-12-04 — Restore ingestion after cumulative-history memory failures
 
 ### Changed

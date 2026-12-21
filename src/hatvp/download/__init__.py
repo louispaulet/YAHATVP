@@ -10,7 +10,7 @@ from pathlib import Path
 import httpx
 
 from ..hashing import sha256_file
-from .validation import validate_dataset_prefix
+from .validation import retry_delay_seconds, validate_dataset_prefix
 
 logger = logging.getLogger(__name__)
 
@@ -81,9 +81,9 @@ def download_to_path(
                         "error": str(exc),
                     },
                 )
-    raise RuntimeError(
-        f"Unable to download {url} after {retries} attempts: {last_error}"
-    ) from last_error
+                time.sleep(retry_delay_seconds(exc, attempt))
+    message = f"Unable to download {url} after {retries} attempts: {last_error}"
+    raise RuntimeError(message) from last_error
 
 
 def _download_once(url: str, destination: Path, user_agent: str, timeout: httpx.Timeout) -> None:

@@ -541,9 +541,11 @@ Run `uv run pytest` to execute the fixture suite and the tracked-file line-budge
 check. Pull requests run these checks and `uv build`; Cloud Run deployment is
 only eligible for a push on `main`.
 
-The downloader should use connect/read timeouts, bounded retries, a descriptive
-user agent, HTTP status validation, and elapsed-time/size/hash logging. Never
-accept an HTTP error page as a dataset and never log secrets.
+The downloader uses connect/read timeouts and five bounded attempts. Failed
+attempts use exponential backoff (2, 4, 8, then 16 seconds) or the server's
+`Retry-After` hint, capped at 60 seconds. It validates HTTP status and dataset
+format and logs elapsed time, size, and hash. Never accept an HTTP error page
+as a dataset and never log secrets.
 
 ## Local development
 
