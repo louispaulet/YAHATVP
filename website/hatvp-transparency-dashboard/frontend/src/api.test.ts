@@ -20,8 +20,8 @@ describe("dashboard API client", () => {
 
     await expect(fetchOverview()).resolves.toEqual(response);
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      "http://localhost:8787/api/dashboard/version?schema=7",
-      `http://localhost:8787/api/dashboard/overview?schema=7&snapshot=2026-08-18&version=${cacheVersion}`,
+      "http://localhost:8787/api/dashboard/version?schema=8",
+      `http://localhost:8787/api/dashboard/overview?schema=8&snapshot=2026-08-18&version=${cacheVersion}`,
     ]);
     expect(fetchMock.mock.calls[0][1]).toEqual(expect.objectContaining({ cache: "no-store" }));
   });
@@ -37,10 +37,10 @@ describe("dashboard API client", () => {
     await expect(fetchAssets()).resolves.toEqual(response);
     expect(fetchMock).toHaveBeenCalledTimes(4);
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      "http://localhost:8787/api/dashboard/version?schema=7",
-      `http://localhost:8787/api/dashboard/income?schema=7&snapshot=2026-08-18&version=${cacheVersion}`,
-      "http://localhost:8787/api/dashboard/version?schema=7",
-      `http://localhost:8787/api/dashboard/assets?schema=7&snapshot=2026-08-18&version=${cacheVersion}`,
+      "http://localhost:8787/api/dashboard/version?schema=8",
+      `http://localhost:8787/api/dashboard/income?schema=8&snapshot=2026-08-18&version=${cacheVersion}`,
+      "http://localhost:8787/api/dashboard/version?schema=8",
+      `http://localhost:8787/api/dashboard/assets?schema=8&snapshot=2026-08-18&version=${cacheVersion}`,
     ]);
   });
 
@@ -57,7 +57,7 @@ describe("dashboard API client", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(fetchHealth()).resolves.toEqual(response);
-    expect(fetchMock).toHaveBeenCalledWith("http://localhost:8787/api/dashboard/health?schema=7", expect.objectContaining({ cache: "no-store" }));
+    expect(fetchMock).toHaveBeenCalledWith("http://localhost:8787/api/dashboard/health?schema=8", expect.objectContaining({ cache: "no-store" }));
   });
 
   it("loads the gender slice", async () => {
@@ -79,8 +79,8 @@ describe("dashboard API client", () => {
 
     await expect(fetchHighlights()).resolves.toEqual(response);
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      "http://localhost:8787/api/dashboard/version?schema=7",
-      `http://localhost:8787/api/dashboard/highlights?schema=7&snapshot=2026-08-18&version=${cacheVersion}`,
+      "http://localhost:8787/api/dashboard/version?schema=8",
+      `http://localhost:8787/api/dashboard/highlights?schema=8&snapshot=2026-08-18&version=${cacheVersion}`,
     ]);
   });
 
@@ -95,9 +95,9 @@ describe("dashboard API client", () => {
     await expect(fetchSimpleAnalysis()).resolves.toEqual(simple);
     await expect(fetchAgeAnalysis("Sébastien Lecornu")).resolves.toEqual(age);
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      "http://localhost:8787/api/dashboard/version?schema=7",
-      `http://localhost:8787/api/dashboard/simple-analysis?schema=7&snapshot=2026-08-18&version=${cacheVersion}`,
-      "http://localhost:8787/api/dashboard/age-analysis?q=S%C3%A9bastien%20Lecornu&schema=7",
+      "http://localhost:8787/api/dashboard/version?schema=8",
+      `http://localhost:8787/api/dashboard/simple-analysis?schema=8&snapshot=2026-08-18&version=${cacheVersion}`,
+      "http://localhost:8787/api/dashboard/age-analysis?q=S%C3%A9bastien%20Lecornu&schema=8",
     ]);
   });
 
@@ -121,10 +121,10 @@ describe("dashboard API client", () => {
     await fetchSimpleAnalysis();
 
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      "http://localhost:8787/api/dashboard/version?schema=7",
-      `http://localhost:8787/api/dashboard/simple-analysis?schema=7&snapshot=2026-08-18&version=${cacheVersion}`,
-      "http://localhost:8787/api/dashboard/version?schema=7",
-      `http://localhost:8787/api/dashboard/simple-analysis?schema=7&snapshot=2026-08-18&version=${"b".repeat(64)}`,
+      "http://localhost:8787/api/dashboard/version?schema=8",
+      `http://localhost:8787/api/dashboard/simple-analysis?schema=8&snapshot=2026-08-18&version=${cacheVersion}`,
+      "http://localhost:8787/api/dashboard/version?schema=8",
+      `http://localhost:8787/api/dashboard/simple-analysis?schema=8&snapshot=2026-08-18&version=${"b".repeat(64)}`,
     ]);
   });
 
@@ -137,8 +137,8 @@ describe("dashboard API client", () => {
     await expect(fetchSearch("historical declaration")).resolves.toEqual(search);
     await expect(fetchDeclaration("fixture-uuid")).resolves.toEqual(declaration);
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      "http://localhost:8787/api/dashboard/search?q=historical%20declaration&schema=7",
-      "http://localhost:8787/api/dashboard/declarations/fixture-uuid?schema=7",
+      "http://localhost:8787/api/dashboard/search?q=historical%20declaration&schema=8",
+      "http://localhost:8787/api/dashboard/declarations/fixture-uuid?schema=8",
     ]);
   });
 

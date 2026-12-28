@@ -41,16 +41,49 @@ def build_simple_analysis_query(project: str, dataset: str) -> str:
       {normalized_last_name}, p.date_naissance_date
     ORDER BY d.date_depot DESC, p.declaration_uuid
   ) = 1
+), latest_income_declarations AS (
+  SELECT p.snapshot_date, p.bronze_record_key, p.declaration_uuid,
+    p.date_naissance_date
+  FROM {people} p
+  JOIN {declarations} d USING (snapshot_date, bronze_record_key, declaration_uuid)
+  CROSS JOIN latest l
+  WHERE p.snapshot_date = l.snapshot_date
+    AND p.date_naissance_date IS NOT NULL
+    AND STARTS_WITH(UPPER(COALESCE(d.declaration_type_id, '')), 'DI')
+    AND COALESCE(d.active_in_gold, TRUE)
+    AND COALESCE(p.active_in_gold, TRUE)
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY {normalized_first_name}, {normalized_last_name}, p.date_naissance_date
+    ORDER BY d.date_depot DESC,
+      IF(LOWER(COALESCE(d.declaration_modificative, 'false')) IN ('true', '1', 'oui'), 1, 0) DESC,
+      IF(d.ingestion_source = 'hatvp_website', 1, 0) DESC,
+      d.declaration_uuid DESC, d.bronze_record_key DESC
+  ) = 1
+), active_income_anomalies AS (
+  SELECT DISTINCT r.record_ref
+  FROM {prefix}.anomaly_registry r CROSS JOIN latest l
+  WHERE r.snapshot_date = l.snapshot_date
+    AND STARTS_WITH(r.record_ref, 'incomes:')
+    AND r.status NOT IN ('superseded', 'resolved')
+    AND COALESCE(r.active_in_gold, TRUE)
+    AND r.rule_id IN (
+      'COMP_YOY_CHANGE', 'COMP_FACTOR_ERROR',
+      'COMP_IMPLAUSIBLE_AMOUNT', 'COMP_CONCATENATED_VALUE',
+      'COMP_CONFLICT_SAME_PERIOD', 'COMP_SUPERSEDED_DECLARATION'
+    )
 ), income_age AS (
   SELECT i.normalized_value,
     ({_age("DATE(CAST(i.income_year AS INT64), 12, 31)", "p.date_naissance_date")}) AS age_years
   FROM {incomes} i
-  JOIN {people} p ON p.declaration_uuid = i.declaration_uuid
-    AND p.snapshot_date = i.snapshot_date
+  JOIN latest_income_declarations p USING (snapshot_date, bronze_record_key, declaration_uuid)
+  LEFT JOIN active_income_anomalies a
+    ON a.record_ref = CONCAT('incomes:', i.bronze_record_key)
   CROSS JOIN latest l
   WHERE i.snapshot_date = l.snapshot_date
     AND i.normalized_value IS NOT NULL
     AND COALESCE(i.metric_eligible, TRUE)
+    AND COALESCE(i.active_in_gold, TRUE)
+    AND a.record_ref IS NULL
     AND p.date_naissance_date IS NOT NULL
     AND SAFE_CAST(i.income_year AS INT64) IS NOT NULL
 ), all_age_rows AS (

@@ -63,12 +63,6 @@ def numeric_value(row: dict[str, Any]) -> float | None:
     return float(value) if isinstance(value, (int, float)) and value is not None else None
 
 
-def role_name(row: dict[str, Any]) -> str:
-    """Return the source section or description used as comparison context."""
-
-    return str(row.get("income_type") or row.get("source_section") or "")
-
-
 def text_value(value: Any) -> str | None:
     """Keep scalar and structured evidence within text-valued table fields."""
 
@@ -88,6 +82,5 @@ __all__ = [
     "occurrence",
     "parent_map",
     "record_ref",
-    "role_name",
     "text_value",
 ]

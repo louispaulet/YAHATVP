@@ -6,12 +6,13 @@ from typing import Any
 
 from .anomaly_conflict import conflict_anomalies
 from .anomaly_identity import identity_anomalies
+from .anomaly_income_rules import IGNORED_INCOME_RULE_IDS as IGNORED_INCOME_RULE_IDS
+from .anomaly_income_rules import active_numeric_anomalies
 from .anomaly_numeric import numeric_anomalies
 from .anomaly_source import source_anomalies
 from .anomaly_support import parent_map, record_ref
 
 NUMERIC_TABLES = ("incomes",)
-IGNORED_INCOME_RULE_IDS = frozenset({"COMP_DIGIT_EDIT", "COMP_YOY_CHANGE"})
 
 
 def detect_anomalies(
@@ -28,11 +29,7 @@ def detect_anomalies(
     income_rows = _tag_rows(combined, ("incomes",))
     people_rows = _tag_rows(combined, ("people",))
     current_numeric = _tag_rows(tables, NUMERIC_TABLES)
-    items = [
-        item
-        for item in numeric_anomalies(numeric_rows, parents)
-        if item["rule_id"] not in IGNORED_INCOME_RULE_IDS
-    ]
+    items = active_numeric_anomalies(numeric_anomalies(numeric_rows, parents))
     items.extend(conflict_anomalies(income_rows, parents))
     items.extend(identity_anomalies(people_rows, parents, dob_max_age_years))
     items.extend(source_anomalies(current_numeric, parents))

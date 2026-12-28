@@ -14,6 +14,8 @@ recovery are documented in the
 
 ## Open work
 
+- [ ] Verify the push-triggered dashboard deployment and live salary-analysis
+  cache miss for the outlier-query fix.
 - [ ] Label the one current legacy root-path declaration whose
   `ingestion_source` is null; its XML loads, but the detail page reports no
   source name. Infer the source only from the documented legacy object path.

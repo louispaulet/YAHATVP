@@ -23,6 +23,17 @@ def test_simple_analysis_query_filters_salary_ages_and_exposes_zero_counts():
     assert "zero_salary_bins_json" in query
     assert "COUNTIF(a.normalized_value = 0)" in query
     assert "metric_eligible" in query
+    assert (
+        "JOIN latest_income_declarations p USING (snapshot_date, "
+        "bronze_record_key, declaration_uuid)" in query
+    )
+    assert "STARTS_WITH(UPPER(COALESCE(d.declaration_type_id, '')), 'DI')" in query
+    assert "IF(d.ingestion_source = 'hatvp_website', 1, 0) DESC" in query
+    assert "active_income_anomalies AS (" in query
+    assert "'COMP_YOY_CHANGE'" in query
+    assert "COALESCE(i.active_in_gold, TRUE)" in query
+    assert "a.record_ref IS NULL" in query
+    assert "p.declaration_uuid = i.declaration_uuid" not in query
     assert "raw_record_json" not in query
 
 

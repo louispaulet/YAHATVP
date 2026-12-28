@@ -5,7 +5,8 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Any
 
-from .anomaly_support import declarant_key, numeric_value, occurrence, role_name
+from .anomaly_role import role_name
+from .anomaly_support import declarant_key, numeric_value, occurrence
 from .rules import concatenated_rule, digit_edit_rule, factor_rule, ratio_rule
 
 

@@ -3,6 +3,27 @@
 The complete earlier release history is preserved in
 [`documentation_archive/20261121T192159Z_CHANGELOG.md`](documentation_archive/20261121T192159Z_CHANGELOG.md).
 
+## 2026-12-28 — Exclude salary transcription outliers
+
+### Changed
+
+- Flag decimal-factor changes for the same declared role and employer, and keep
+  their year-over-year anomaly active. A regression fixture verifies a 10x
+  change is flagged and excluded from metrics while another employer's amount
+  is not treated as the prior value.
+- Build the age-bin salary chart from each declarant's latest active income
+  declaration, joined through its source record key. Exclude active income
+  anomaly records and ineligible values, and bump the frontend cache schema to
+  8 so cached chart results are bypassed after deployment.
+
+### Verified
+
+- Full pipeline tests passed (195), Worker tests passed (15), bridge tests
+  passed (49), frontend tests passed (48), and the frontend production build
+  succeeded. Ruff check and format check passed, and `uv build` produced the
+  source distribution and wheel. The push-triggered dashboard deployment and
+  live cache-miss check remain open in `TODO.md`.
+
 ## 2026-12-28 — Cache dashboard slices by published snapshot
 
 ### Changed

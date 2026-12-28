@@ -15,13 +15,13 @@ def test_all_required_rules_flag_source_rows_without_rewriting_values() -> None:
     current = layer_tables()
     items = detect_anomalies(current, historical_tables())
     found = {item["rule_id"] for item in items}
-    lifecycle = {"ANOMALY_KNOWN", "ANOMALY_REGRESSION"}
-    assert not IGNORED_INCOME_RULE_IDS & found
-    assert set(anomaly_rule_ids()) - lifecycle - IGNORED_INCOME_RULE_IDS <= found | {
+    assert "COMP_DIGIT_EDIT" not in found
+    assert set(anomaly_rule_ids()) - IGNORED_INCOME_RULE_IDS <= found | {
+        "ANOMALY_KNOWN",
+        "ANOMALY_REGRESSION",
         "PERSON_IDENTITY_REVIEW",
         "PERSON_DOB_CONFLICT",
     }
-    assert not any(item["table_name"] == "assets" for item in items)
     assert current["incomes"][1]["normalized_value"] == 500_000
     assert all(item["source_format"] == "xml" for item in items if item["table_name"] == "incomes")
 

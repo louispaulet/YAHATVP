@@ -11,7 +11,7 @@ import type {
 } from "./types";
 
 const DEFAULT_API_URL = "http://localhost:8787";
-const DASHBOARD_SCHEMA = "7";
+const DASHBOARD_SCHEMA = "8";
 let snapshotVersionRequest: Promise<{ snapshotDate: string; cacheVersion: string }> | null = null;
 
 function isRecord(value: unknown): value is Record<string, unknown> {

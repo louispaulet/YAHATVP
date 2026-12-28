@@ -789,13 +789,20 @@ income, asset, and salary aggregates exclude ineligible values, while the
 age-analysis detail route uses Silver intentionally: only the newest declaration
 in each family contributes, and flagged source amounts remain visible unchanged
 with their review metadata while staying out of the yearly chart totals. Prior
-filings remain auditable. The
+filings remain auditable. The simple-analysis salary bins use the newest current
+income/activity declaration per declarant, join each income row through its
+source record key, and exclude active income anomalies and values above the
+€500,000 compensation threshold. The
 current anomaly policy treats all asset rows as eligible because the
 compensation-oriented anomaly rules are paused for assets. For incomes,
-`COMP_YOY_CHANGE` and `COMP_DIGIT_EDIT` are temporarily ignored because of
-false-positive concerns; the remaining income amount rules continue to exclude
-affected values. This policy is explained on `/pipeline-health` and does not
-remove raw values or historical anomaly evidence.
+`COMP_DIGIT_EDIT` remains ignored because of false-positive concerns.
+`COMP_YOY_CHANGE` is retained when the same income row also triggers
+`COMP_IMPLAUSIBLE_AMOUNT` or `COMP_FACTOR_ERROR`. Factor errors compare a
+declared role and employer, so tenfold or other decimal-factor shifts for the
+same job stay flagged while ordinary year-over-year changes remain out of the
+active anomaly set. Other active income amount rules also exclude affected
+values. This policy is explained on
+`/pipeline-health` and does not remove raw values or historical anomaly evidence.
 The
 parameterized search matches public declarant and declaration metadata plus
 published income/asset labels. A declaration detail route accepts only a public
