@@ -14,6 +14,9 @@ recovery are documented in the
 
 ## Open work
 
+- [ ] Label the one current legacy root-path declaration whose
+  `ingestion_source` is null; its XML loads, but the detail page reports no
+  source name. Infer the source only from the documented legacy object path.
 - [ ] Review the 2026-12-04 quality report and quarantine records; investigate
   warning fingerprints and confirm whether the repeated-warning alert can be
   resolved after the next clean or reviewed snapshot.
