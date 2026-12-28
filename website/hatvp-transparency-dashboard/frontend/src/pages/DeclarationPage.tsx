@@ -17,6 +17,10 @@ export function DeclarationPage() {
   const result = declaration.data?.declaration;
   const name = result ? declarationName(result, locale.search.unknownDeclarant) : locale.search.unknownDeclarant;
   const date = declarationDate(result?.dateDeposited ?? null, language, locale.search.notAvailable);
+  const sourceId = result?.sourceId;
+  const sourceName = sourceId
+    ? locale.declaration.sourceNames[sourceId as keyof typeof locale.declaration.sourceNames] ?? sourceId
+    : locale.search.notAvailable;
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-12 lg:px-8 lg:py-16">
@@ -34,6 +38,7 @@ export function DeclarationPage() {
             <div><dt className="text-xs font-bold uppercase tracking-[0.12em] text-slate-400">{locale.search.fields.date}</dt><dd className="mt-1 text-sm font-semibold text-slate-700">{date}</dd></div>
             <div><dt className="text-xs font-bold uppercase tracking-[0.12em] text-slate-400">{locale.declaration.fields.status}</dt><dd className="mt-1 text-sm font-semibold text-slate-700">{result.isAmended === "true" ? locale.declaration.amended : locale.declaration.original}</dd></div>
             <div><dt className="text-xs font-bold uppercase tracking-[0.12em] text-slate-400">{locale.declaration.sourceSnapshot}</dt><dd className="mt-1 text-sm font-semibold text-slate-700">{declarationDate(result.sourceSnapshotDate, language, locale.search.notAvailable)}</dd></div>
+            <div><dt className="text-xs font-bold uppercase tracking-[0.12em] text-slate-400">{locale.declaration.source}</dt><dd className="mt-1 text-sm font-semibold text-slate-700">{sourceName}</dd></div>
           </dl>
         </section>
         {declaration.data && <DeclarationView rawXml={declaration.data.rawXml} language={language} locale={locale} amended={result.isAmended === "true"} />}

@@ -509,6 +509,8 @@
     "eyebrow": "Détail de la déclaration",
     "description": "Une vue reliée à la source des métadonnées publiques et du nœud XML correspondant dans l’instantané immuable.",
     "notInLatestExtract": "Conservée depuis un extrait HATVP antérieur",
+    "source": "Source",
+    "sourceNames": { "hatvp_website": "Site officiel HATVP", "wayback_github": "Historique GitHub / Wayback", "wayback_hf": "Archive HF / Wayback 2014" },
     "overviewEyebrow": "La déclaration en un coup d’œil",
     "overviewTitle": "Ce que contient cette déclaration",
     "overviewDescription": "Le XML source est organisé en sections lisibles pour suivre le mandat, les revenus, les intérêts, le patrimoine et le statut de publication sans décoder le flux.",

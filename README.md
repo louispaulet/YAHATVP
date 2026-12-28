@@ -739,8 +739,10 @@ filing history rather than a current aggregate. The
 declaration search and detail lookup use the latest cumulative Silver snapshot,
 so earlier official declarations remain discoverable and are labelled when
 they are absent from the latest HATVP extract. Those search results link to a
-schema-aware view of the source XML node from its immutable GCS object. The
-detail view keeps a collapsed raw-XML audit section for source verification while
+schema-aware view of the source XML node from its immutable GCS object. Detail
+lookup also checks preserved sources and prefers an official HATVP record when
+the UUID exists in more than one source; each detail shows the selected source.
+The detail view keeps a collapsed raw-XML audit section for source verification while
 rendering the observed metadata, identity, mandates, annual amounts, interests,
 activities, assets, liabilities, attachments, and empty source sections in
 readable cards and charts. The frontend also includes `/analysis` for DOB

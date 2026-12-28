@@ -509,6 +509,8 @@
     "eyebrow": "Declaration detail",
     "description": "A source-linked view of the public declaration metadata and the matching XML node from the immutable snapshot.",
     "notInLatestExtract": "Preserved from an earlier HATVP extract",
+    "source": "Source",
+    "sourceNames": { "hatvp_website": "HATVP official website", "wayback_github": "GitHub / Wayback historical", "wayback_hf": "HF / Wayback 2014 archive" },
     "overviewEyebrow": "Declaration at a glance",
     "overviewTitle": "What this declaration contains",
     "overviewDescription": "The source XML is organized into readable sections so you can follow the mandate, income, interests, assets, and source status without decoding the feed.",

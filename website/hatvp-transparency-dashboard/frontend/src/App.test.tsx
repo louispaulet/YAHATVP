@@ -30,7 +30,7 @@ const search = {
 const declaration = {
   snapshotDate: "2026-08-18",
   generatedAt: "2026-08-18T08:00:00Z",
-  declaration: search.results[0],
+  declaration: { ...search.results[0], sourceId: "wayback_github" },
   rawXml: declarationXmlFixtures[0],
 };
 
@@ -315,6 +315,7 @@ describe("dashboard application", () => {
     expect(detailLink).toHaveAttribute("href", "/declarations/fixture-uuid-1");
     fireEvent.click(detailLink);
     expect(await screen.findByText("View source XML")).toBeInTheDocument();
+    expect(screen.getByText("GitHub / Wayback historical")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "What this declaration contains" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Elected mandates" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Bank accounts" })).toBeInTheDocument();
