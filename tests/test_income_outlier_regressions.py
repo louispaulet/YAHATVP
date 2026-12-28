@@ -50,21 +50,35 @@ def test_comma_shifted_same_job_income_is_flagged_and_ineligible() -> None:
     assert outlier["metric_eligible"] is False
 
 
-def test_implausible_amount_without_comparison_history_is_ineligible() -> None:
+def test_concatenated_billions_value_is_flagged_against_same_job_history() -> None:
     declaration_row = declaration("high-income", "2026-12-28", "2023-11-13")
     declaration_row["declaration_uuid"] = "high-income-declaration"
     person_row = people("high-income", "2026-12-28", "1958-05-24")
     person_row["declaration_uuid"] = "high-income-declaration"
-    income_row = income("high-income", "2026-12-28", 500_001, year="2023", raw="500 001")
-    income_row["declaration_uuid"] = "high-income-declaration"
+    incomes = [
+        income("high-income", "2026-12-28", 16_834, year="2021", raw="16 834"),
+        income("high-income", "2026-12-28", 9_857_616_834, year="2017", raw="9 857 616 834"),
+    ]
+    for row in incomes:
+        row.update(
+            {
+                "declaration_uuid": "high-income-declaration",
+                "source_section": "activProfCinqDerniereDto",
+                "income_type": "Praticien hospitalier",
+                "raw_record_json": '{"employeur":"retraité chu"}',
+            }
+        )
     current = {
         "declarations": [declaration_row],
         "people": [person_row],
-        "incomes": [income_row],
+        "incomes": incomes,
         "assets": [],
     }
 
     silver, _, _ = build_silver(current, {}, snapshot_date="2026-12-28")
+    flagged = next(row for row in silver["incomes"] if row["normalized_value"] == 9_857_616_834)
+    rules = json.loads(flagged["anomaly_rule_ids"])
 
-    assert "COMP_IMPLAUSIBLE_AMOUNT" in json.loads(silver["incomes"][0]["anomaly_rule_ids"])
-    assert silver["incomes"][0]["metric_eligible"] is False
+    assert "COMP_IMPLAUSIBLE_AMOUNT" in rules
+    assert "COMP_CONCATENATED_VALUE" in rules
+    assert flagged["metric_eligible"] is False

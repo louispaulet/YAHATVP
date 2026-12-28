@@ -18,6 +18,9 @@ The complete earlier release history is preserved in
 - Record the source comparison, cause, regression evidence, and data-quality
   edge cases in the
   [salary outlier case report](reports/03-validation/2026-12-28-salary-transcription-outlier.md).
+- Correct the initial attribution: the chart spike is the €9.86 billion
+  Richard Chemla record. The previously suspected €61.1 million row was already
+  metric-ineligible in Gold.
 
 ### Verified
 

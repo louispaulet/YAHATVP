@@ -2,100 +2,103 @@
 
 ## Summary
 
-The 65–69 age bin was dominated by a salary value from a HATVP declaration
-whose number formatting is inconsistent with two other salary figures in the
-same public filing. The source record belongs to Nathalie Goulet's Senate
-declaration, UUID `81068658-e43c-4bf2-9947-df3a538b8182`.
+The salary-distribution spike is from Richard Chemla's 2017 HATVP income row,
+not Nathalie Goulet's separate €61.1 million row. The Chemla record reports
+€9,857,616,834 for `Praticien hospitalier`, employer `retraité chu`, in
+`activProfCinqDerniereDto`. Its declaration UUID is
+`238c235c-c84e-478a-b4c3-6d2301430a43`. Born on 24 October 1951, he was 66 at
+the end of 2017, which places this row in the chart's 65–69 bin.
 
-The HATVP declaration filed on 13 November 2023 lists the SENAT activity row
-at €71,397 net for 2022 and €61,112,258 net for 2023. In the same filing, the
-elective-mandate section lists €61,122 net for 2023. A later HATVP modified
-declaration also lists the 2023 Senate remuneration as €61,122 net. The
-activity-row value is therefore about 1,000 times the corresponding mandate
-amount and is strongly consistent with a number-separator or decimal-placement
-error. This report does not alter or replace the published source value.
+The raw value's digits can be split into `98 576` and `16 834`, both of which
+appear elsewhere in the same declaration. The €16,834 row is also labelled
+`retraité chu`. The €98,576 row is labelled `CHU`, so that segment has a
+different employer label. The evidence strongly suggests a concatenated-value
+or number-separator error. It does not prove which value HATVP intended.
 
-Official source documents:
+The source is the HATVP declarations XML feed at
+[hatvp.fr/livraison/merge/declarations.xml](https://www.hatvp.fr/livraison/merge/declarations.xml).
+In the ingested 2026-12-28 snapshot, the exact source location is
+`declarations.xml#/declaration[3124]/activProfCinqDerniereDto[item=1]`.
 
-- [HATVP declaration filed 13 November 2023](https://www.hatvp.fr/livraison/dossiers/goulet-nathalie-dia28532-senateur-61.pdf#page=2)
-  shows both the SENAT activity row and the separate mandate remuneration.
-- [HATVP modified declaration filed 14 May 2025](https://www.hatvp.fr/livraison/dossiers/goulet-nathalie-diam33392-senateur-61.pdf#page=3)
-  retains €61,122 net for 2023 in the mandate section.
+An earlier check focused on Nathalie Goulet because her 2023 declaration has a
+separate €61,112,258 activity amount beside a €61,122 mandate amount. That was
+an incorrect attribution for this chart. In Gold, her €61,112,258 row was
+already marked metric-ineligible with active anomaly rules. It was not the
+record that passed the salary chart filter.
 
 ## What happened
 
-The dashboard's live simple-analysis response for snapshot `2026-12-28`
-reported the 65–69 bin with an average of €633,722.75, a median of €16,500,
-and 16,194 nonzero salary rows. That gap was consistent with one or more
-extreme values dominating the mean.
+The screenshot's pre-fix response for snapshot `2026-12-28` reported the 65–69
+bin with an average of €633,722.75, a median of €16,500, and 16,194 nonzero
+salary rows. After the new latest-declaration query was deployed but before
+the forced replay completed, a schema-8 live response still reported a high
+average of €1,303,204.51, median €15,599, and 7,706 rows.
 
-The salary chart did not consistently scope its input to the latest active
-income declaration for each declarant. Its earlier query joined income and
-person rows using declaration UUID and snapshot date but did not require the
-exact Bronze source record key, the row's `active_in_gold` state, or an active
-income-anomaly registry status. As a result, historical or superseded source
-rows were not reliably removed from the chart's input. The age-bin query also
-needed a test for matching a source income to its exact declaration version.
+Before the replay, BigQuery showed the Chemla 2017 row as `active_in_gold=true`,
+`metric_eligible=true`, `anomaly_status=clean`, and `anomaly_rule_ids=[]` in
+snapshot `2026-12-28`. The same value in earlier snapshots had been flagged
+with `COMP_CONCATENATED_VALUE` and `COMP_IMPLAUSIBLE_AMOUNT`. The latest
+snapshot therefore lost an anomaly classification that had existed before,
+which is why the row passed the chart's anomaly and eligibility filters.
 
-The anomaly policy had a related blind spot. `COMP_YOY_CHANGE` was globally
-ignored due to false-positive concerns. Numeric and same-period conflict
-comparisons used the declared role or source section, without the employer, so
-two rows for different employers could share comparison history. The existing
-absolute compensation rule flags values above €500,000, but the chart query
-should also honor active anomaly records and current Gold eligibility directly.
+The old chart query also did not require the exact Bronze source record key,
+current Gold activity state, or an active income-anomaly registry status when
+joining salary rows to declarants. Historical and superseded rows could
+therefore enter the calculation. The chart query has now been updated to pick
+the latest active current income declaration per declarant and join through
+snapshot date, Bronze record key, and declaration UUID.
 
 ## Repair
 
-- Numeric comparison context now combines declared role or source section with
-  employer, with case and surrounding whitespace normalized. Same-period
-  conflict checks use the same context to avoid treating different employers'
-  pay as conflicting values for one job.
-- Decimal-factor anomalies for the same role and employer remain active, along
-  with their year-over-year change evidence. Ordinary year-over-year changes
-  remain ignored. The absolute compensation threshold remains active.
-- The salary age-bin query selects the latest active current income declaration
-  per declarant and joins incomes to people through snapshot date, Bronze
-  record key, and declaration UUID. It excludes rows marked ineligible,
-  inactive in Gold, or present in the active income-anomaly registry.
-- The frontend dashboard schema version was raised from 7 to 8 to avoid reusing
-  cached salary-analysis responses after the dashboard release.
-- Source values and anomaly evidence remain unchanged and auditable. This
-  repair excludes the suspicious amount from metrics and flags it for review.
+- Numeric and same-period conflict comparisons now include declared role or
+  source section plus employer. Role and employer strings are trimmed and
+  case-folded before comparison.
+- Tenfold and other decimal-factor errors for the same role and employer stay
+  active with their year-over-year evidence. Ordinary year-over-year changes
+  remain ignored. The absolute compensation threshold and concatenated-value
+  rules remain active.
+- The chart query checks current Gold activity and active anomaly-registry
+  records as well as metric eligibility. The frontend schema was raised from 7
+  to 8 to bypass old cached salary-analysis responses after deployment.
+- The source amount is retained unchanged. The intended result is to flag it
+  for review and keep it out of chart metrics, without silently correcting it.
 
 ## Regression coverage and edge cases
 
-`tests/test_income_outlier_regressions.py` covers a synthetic exact 10x change
-for the same employer. The row receives both `COMP_FACTOR_ERROR` and an active
-`COMP_YOY_CHANGE`, and becomes metric-ineligible. A 2022 row for another
-employer is not accepted as comparison history. A separate test checks that an
-amount above €500,000 is flagged even when no historical comparison exists.
+`tests/test_income_outlier_regressions.py` covers two cases. A synthetic exact
+10x change for the same employer receives `COMP_FACTOR_ERROR` and an active
+`COMP_YOY_CHANGE`, then becomes metric-ineligible. A second fixture uses the
+€9,857,616,834-shaped value with same-employer history of €16,834 and verifies
+that `COMP_IMPLAUSIBLE_AMOUNT` and `COMP_CONCATENATED_VALUE` are retained.
 
-The employer comparison is based on the source's declared role and employer
-strings. Employer aliases, changes in spelling, missing employer names, or
-changes in declared role can prevent a match. If employer is missing, rows
-with the same declared role can still share an empty-employer comparison key.
-Those conditions can cause missed comparisons or broader comparisons and
-should remain visible in quality review. The factor rule uses decimal scales
-of 10, 100, or 1,000 with a 5% tolerance, so it is designed for likely
-separator shifts rather than arbitrary salary changes.
+The actual declaration has multiple `Praticien hospitalier` rows with
+employer labels `CHU` and `retraité chu`. This matters because a role-only
+comparison can join unrelated employers, while strict string matching can
+miss aliases or spelling changes. Missing employer names also leave a broader
+same-role comparison key. These cases should stay in data-quality review.
 
-The €500,000 rule can flag a legitimate exceptional amount, so the raw value
-should remain available for human review. Statistical high values should not
-be silently rewritten or removed from source records. Only metric eligibility
-and chart aggregation are affected.
+The amount threshold can flag a legitimate exceptional income. High values
+should remain available for human review, and source records should not be
+silently changed. Statistical outliers are different from obvious source
+transcription anomalies and should not be clipped automatically.
 
 ## Verification state
 
-- Local checks passed before the first push: 195 pipeline tests, 15 Worker
-  tests, 49 bridge tests, 48 frontend tests, frontend production build, Ruff
-  check and format check, and `uv build`.
-- The first push's GitHub Actions run
+- Local checks passed after the module-budget correction: 196 pipeline tests,
+  15 Worker tests, 49 bridge tests, 48 frontend tests, frontend production
+  build, Ruff check and format check, and `uv build`.
+- GitHub Actions run
   [52409546370](https://github.com/louispaulet/YAHATVP/actions/runs/52409546370)
-  failed in `test_all_tracked_python_files_fit_the_inclusive_budget`. Three
-  new Python files were outside the repository's 70–100 physical-line budget.
-  Deployment jobs were skipped. The regression and helpers are being moved
-  into existing focused modules and the CI retry is pending.
-- Before deployment, the live API still returned the old €633,722.75 average
-  for ages 65–69. No production dashboard release or ingestion replay has yet
-  been verified. Update this section after CI, deployment, replay, and
-  cache-busted smoke tests complete.
+  initially failed because three new Python files violated the repository's
+  70–100 physical-line module budget. Its deploy jobs were skipped. The
+  follow-up run
+  [52410667467](https://github.com/louispaulet/YAHATVP/actions/runs/52410667467)
+  passed and deployed the ingestion image from commit `53b5ccc`.
+- The dashboard bridge is serving Cloud Run revision
+  `hatvp-dashboard-api-00040-x59`. Worker version
+  `1565d2b6-20c2-4a49-8c6d-23aaaf6f2ead` and the GitHub Pages frontend were
+  published. The Worker health route, frontend, and schema-8 salary-analysis
+  route returned HTTP 200.
+- Forced replay `hatvp-ingestion-vwsjf` is in progress. Confirm its completion,
+  inspect the refreshed Gold and anomaly-registry rows, then record the final
+  chart values and cache-busted smoke-test result here.
