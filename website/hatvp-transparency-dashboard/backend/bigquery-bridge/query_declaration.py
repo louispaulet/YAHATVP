@@ -19,6 +19,7 @@ DECLARATION_FIELDS = (
     "d.declaration_modificative AS declaration_modificative",
     "d.publication_status AS publication_status",
     "d.source_snapshot_date AS source_snapshot_date",
+    "d.ingestion_source AS ingestion_source",
 )
 
 
@@ -49,11 +50,11 @@ LEFT JOIN {people} p
   AND p.declaration_uuid = d.declaration_uuid
 CROSS JOIN latest l
 WHERE d.snapshot_date = l.snapshot_date
-  AND d.ingestion_source = 'hatvp_website'
   AND d.declaration_uuid = @declaration_uuid
 QUALIFY ROW_NUMBER() OVER (
   PARTITION BY d.declaration_uuid
-  ORDER BY IF(d.publication_status = 'online', 1, 0) DESC,
+  ORDER BY IF(d.ingestion_source = 'hatvp_website', 1, 0) DESC,
+    IF(d.publication_status = 'online', 1, 0) DESC,
     d.source_snapshot_date DESC, d.bronze_record_key DESC
 ) = 1
 )

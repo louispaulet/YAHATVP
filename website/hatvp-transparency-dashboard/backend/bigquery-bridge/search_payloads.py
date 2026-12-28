@@ -56,9 +56,13 @@ def search_payload(row: Any) -> dict[str, Any]:
 def declaration_payload(row: Any, raw_xml: str) -> dict[str, Any]:
     """Build the declaration detail payload without private columns."""
 
+    metadata = json.loads(row_value(row, "result_json"))
     return {
         **snapshot_payload(row),
-        "declaration": search_result_payload(json.loads(row_value(row, "result_json"))),
+        "declaration": {
+            **search_result_payload(metadata),
+            "sourceId": metadata.get("ingestion_source"),
+        },
         "rawXml": raw_xml,
     }
 

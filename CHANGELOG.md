@@ -3,6 +3,21 @@
 The complete earlier release history is preserved in
 [`documentation_archive/20261121T192159Z_CHANGELOG.md`](documentation_archive/20261121T192159Z_CHANGELOG.md).
 
+## 2026-12-28 — Load preserved declaration details
+
+### Changed
+
+- Declaration detail lookups now include preserved Wayback sources and prefer
+  an official HATVP record when a UUID exists in multiple sources. The detail
+  view labels the selected source in English and French.
+
+### Verified
+
+- `make backend-test` passed: 13 Worker tests, TypeScript checks, and 48 bridge
+  tests. `make frontend-test` passed: 47 tests and a production build. Ruff
+  checks and formatting checks passed for the changed bridge modules. The
+  production deployment and linked-record smoke test are tracked in `TODO.md`.
+
 ## 2026-12-21 — Back off on transient HATVP download failures
 
 ### Changed

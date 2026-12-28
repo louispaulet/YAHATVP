@@ -78,7 +78,9 @@ def test_declaration_query_uses_uuid_parameter_without_private_fields():
     assert "`project.dataset`.silver_people" in query
     assert "source_object" in query
     assert "gold_declarations" not in query
-    assert "d.ingestion_source = 'hatvp_website'" in query
+    assert "AND d.ingestion_source = 'hatvp_website'" not in query
+    assert "d.ingestion_source AS ingestion_source" in query
+    assert "ORDER BY IF(d.ingestion_source = 'hatvp_website', 1, 0) DESC" in query
     assert "d.publication_status" in query
     assert "d.source_snapshot_date" in query
     assert "email" not in query

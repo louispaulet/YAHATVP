@@ -43,7 +43,9 @@ def row(identifier: str = "fixture-uuid-1"):
     return {
         "snapshot_date": "2026-08-18",
         "generated_at": "2026-08-18T08:00:00+00:00",
-        "result_json": json.dumps({"declaration_uuid": identifier, "nom": "DUPONT"}),
+        "result_json": json.dumps(
+            {"declaration_uuid": identifier, "nom": "DUPONT", "ingestion_source": "wayback_hf"}
+        ),
         "source_object": "gs://bucket/hatvp/raw/source=wayback_hf/snapshot_date=2026-08-18/declarations.xml",
     }
 
@@ -71,6 +73,7 @@ def test_detail_route_returns_only_the_matching_source_node(monkeypatch):
     assert result[1] == 200
     payload = body(result)
     assert payload["declaration"]["declarationUuid"] == "fixture-uuid-1"
+    assert payload["declaration"]["sourceId"] == "wayback_hf"
     assert "<uuid>fixture-uuid-1</uuid>" in payload["rawXml"]
     assert "<uuid>fixture-uuid-2</uuid>" not in payload["rawXml"]
     assert storage.names == [

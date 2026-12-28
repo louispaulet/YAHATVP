@@ -16,6 +16,8 @@ remained at 2026-12-04. See the
 
 ## Open work
 
+- [ ] Deploy and smoke-test declaration detail lookup against a record preserved
+  in a Wayback source, including its matching XML and source label.
 - [ ] Review the 2026-12-04 quality report and quarantine records; investigate
   warning fingerprints and confirm whether the repeated-warning alert can be
   resolved after the next clean or reviewed snapshot.

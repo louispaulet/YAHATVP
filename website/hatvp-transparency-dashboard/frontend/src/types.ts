@@ -52,6 +52,7 @@ export interface DashboardGenderResponse {
 }
 
 export interface DeclarationSearchResult {
+  sourceId?: string | null;
   declarationUuid: string | null;
   civilite: string | null;
   firstName: string | null;
