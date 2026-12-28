@@ -21,8 +21,21 @@ The complete earlier release history is preserved in
 - Worker tests passed (15), Worker TypeScript checks passed, bridge tests passed
   (49), frontend tests passed (48), and the frontend production build passed.
   Wrangler's local dry run also built the configured Worker successfully.
-- Production publication remains pending explicit authorization under the
-  repository deployment runbook.
+- GitHub Actions run
+  [52392862438](https://github.com/louispaulet/YAHATVP/actions/runs/52392862438)
+  passed its test, deployment-config, and deploy jobs. The bridge deployed as
+  revision `hatvp-dashboard-api-00039-2r6`; Worker version
+  `8340cbd7-4ed8-44ed-831a-95c2e2fc5464` was published, and the frontend is live
+  at [yahatvp.thefrenchartist.dev](https://yahatvp.thefrenchartist.dev/).
+- Live smoke tests returned HTTP 200 for all seven cacheable dashboard slices,
+  the version, health, search, person-specific analysis, and declaration-detail
+  routes, plus `/healthz`. The version route reported snapshot `2026-12-28`.
+  Repeated overview requests returned `CF-Cache-Status: HIT` with
+  `max-age=604800, s-maxage=604800`; version and dynamic dashboard responses
+  returned `Cache-Control: no-store`.
+- No ingestion execution was triggered. Cache-version rotation will be verified
+  when the next successful pipeline run advances the published state, as tracked
+  in `TODO.md`.
 
 ## 2026-12-28 — Load preserved declaration details
 
