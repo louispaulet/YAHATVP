@@ -6,18 +6,14 @@ and earlier TODO archives.
 
 ## Current status
 
-The latest fully processed production snapshot remains 2026-12-04. The Dec 21
-scheduled execution failed before source archival after HATVP returned HTTP
-503 for `liste.csv`. The retry repair is deployed, and manual execution
-`hatvp-ingestion-rmbdl` successfully downloaded both unchanged sources on its
-first attempt and emitted `pipeline_complete: NO_CHANGE`. State correctly
-remained at 2026-12-04. See the
+The latest fully processed production snapshot is 2026-12-28. Production
+`state/latest.json` records the HATVP website and both Wayback sources, and the
+dashboard API reports the same snapshot. The Dec 21 transient HATVP failure and
+recovery are documented in the
 [Dec 21 failure investigation](reports/03-validation/2026-12-21-pipeline-failure-investigation.md).
 
 ## Open work
 
-- [ ] Deploy and smoke-test declaration detail lookup against a record preserved
-  in a Wayback source, including its matching XML and source label.
 - [ ] Review the 2026-12-04 quality report and quarantine records; investigate
   warning fingerprints and confirm whether the repeated-warning alert can be
   resolved after the next clean or reviewed snapshot.
@@ -45,6 +41,10 @@ remained at 2026-12-04. See the
 
 ## Recent completed work
 
+- [x] Fixed declaration detail lookup for preserved sources in PR #54, deployed
+  the bridge and frontend, and verified matching XML for both Wayback streams.
+  Production has 11,296 archive-only declaration UUIDs in snapshot `2026-12-28`;
+  all 10 dashboard data routes and `/healthz` returned HTTP 200.
 - [x] Added bounded exponential backoff, `Retry-After` handling, and three
   regression tests for transient HATVP download failures. Full local checks
   pass (194 tests, Ruff, format check, package build). GitHub Actions run

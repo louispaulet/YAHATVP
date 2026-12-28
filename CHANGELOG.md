@@ -15,8 +15,17 @@ The complete earlier release history is preserved in
 
 - `make backend-test` passed: 13 Worker tests, TypeScript checks, and 48 bridge
   tests. `make frontend-test` passed: 47 tests and a production build. Ruff
-  checks and formatting checks passed for the changed bridge modules. The
-  production deployment and linked-record smoke test are tracked in `TODO.md`.
+  checks and formatting checks passed for the changed bridge modules.
+- PR [#54](https://github.com/louispaulet/YAHATVP/pull/54) merged as
+  `c587b7bc93891921c3f5e4caefedf5f9b778b00e`. GitHub Actions run
+  [52387872875](https://github.com/louispaulet/YAHATVP/actions/runs/52387872875)
+  passed. The bridge deployed as `hatvp-dashboard-api-00038-m4x`, and the
+  frontend was published at `efcc8413ce1b2f7eadcc43f6cc2cecc75f9b8048`.
+- Production detail requests returned HTTP 200 with matching XML for the
+  reported Wayback declaration and representative records from both Wayback
+  streams. All 10 dashboard data routes and `/healthz` returned HTTP 200 on
+  snapshot `2026-12-28`. BigQuery identified 11,296 archive-only declaration
+  UUIDs in that snapshot; every selected detail row had a source object.
 
 ## 2026-12-21 — Back off on transient HATVP download failures
 
