@@ -6,9 +6,13 @@ from typing import Any
 
 from .anomaly_conflict import conflict_anomalies
 from .anomaly_identity import identity_anomalies
-from .anomaly_income_rules import IGNORED_INCOME_RULE_IDS as IGNORED_INCOME_RULE_IDS
-from .anomaly_income_rules import active_numeric_anomalies
-from .anomaly_numeric import numeric_anomalies
+from .anomaly_numeric import (
+    IGNORED_INCOME_RULE_IDS as IGNORED_INCOME_RULE_IDS,
+)
+from .anomaly_numeric import (
+    active_numeric_anomalies,
+    numeric_anomalies,
+)
 from .anomaly_source import source_anomalies
 from .anomaly_support import parent_map, record_ref
 

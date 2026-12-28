@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Any
 
-from .anomaly_support import declarant_key, occurrence
+from .anomaly_support import declarant_key, occurrence, role_name
 
 
 def conflict_anomalies(
@@ -17,7 +17,7 @@ def conflict_anomalies(
     for row in rows:
         parent = parents.get(row.get("bronze_record_key", ""), {})
         period = str(row.get("income_year") or "")
-        role = str(row.get("income_type") or row.get("source_section") or "")
+        role = role_name(row)
         if period and row.get("normalized_value") is not None:
             groups[(declarant_key(row, parent), role, period)].append(row)
     return [

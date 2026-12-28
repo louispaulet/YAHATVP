@@ -45,5 +45,26 @@ def test_comma_shifted_same_job_income_is_flagged_and_ineligible() -> None:
     assert "COMP_FACTOR_ERROR" in rules
     assert "COMP_YOY_CHANGE" in rules
     change = next(item for item in evidence if item["rule_id"] == "COMP_YOY_CHANGE")
+    assert change["period"] == "2023"
     assert change["evidence"]["prior_values"] == [6_000.0]
     assert outlier["metric_eligible"] is False
+
+
+def test_implausible_amount_without_comparison_history_is_ineligible() -> None:
+    declaration_row = declaration("high-income", "2026-12-28", "2023-11-13")
+    declaration_row["declaration_uuid"] = "high-income-declaration"
+    person_row = people("high-income", "2026-12-28", "1958-05-24")
+    person_row["declaration_uuid"] = "high-income-declaration"
+    income_row = income("high-income", "2026-12-28", 500_001, year="2023", raw="500 001")
+    income_row["declaration_uuid"] = "high-income-declaration"
+    current = {
+        "declarations": [declaration_row],
+        "people": [person_row],
+        "incomes": [income_row],
+        "assets": [],
+    }
+
+    silver, _, _ = build_silver(current, {}, snapshot_date="2026-12-28")
+
+    assert "COMP_IMPLAUSIBLE_AMOUNT" in json.loads(silver["incomes"][0]["anomaly_rule_ids"])
+    assert silver["incomes"][0]["metric_eligible"] is False

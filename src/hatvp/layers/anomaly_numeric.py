@@ -5,9 +5,10 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Any
 
-from .anomaly_role import role_name
-from .anomaly_support import declarant_key, numeric_value, occurrence
+from .anomaly_support import declarant_key, numeric_value, occurrence, role_name
 from .rules import concatenated_rule, digit_edit_rule, factor_rule, ratio_rule
+
+IGNORED_INCOME_RULE_IDS = frozenset({"COMP_DIGIT_EDIT", "COMP_YOY_CHANGE"})
 
 
 def numeric_anomalies(
@@ -73,16 +74,21 @@ def _prior_values(
     return [old for old in history[(declarant_key(row, parent), role_name(row))] if old != value]
 
 
-def numeric_rule_ids() -> tuple[str, ...]:
-    """Expose the stable numeric rule inventory for documentation/tests."""
+def active_numeric_anomalies(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Keep extreme and decimal-factor changes active while ignoring ordinary changes."""
 
-    return (
-        "COMP_YOY_CHANGE",
-        "COMP_IMPLAUSIBLE_AMOUNT",
-        "COMP_FACTOR_ERROR",
-        "COMP_DIGIT_EDIT",
-        "COMP_CONCATENATED_VALUE",
-    )
+    suspicious = {
+        (item["record_ref"], item["period"], item["observed_value"])
+        for item in items
+        if item["rule_id"] in {"COMP_IMPLAUSIBLE_AMOUNT", "COMP_FACTOR_ERROR"}
+    }
+    return [
+        item
+        for item in items
+        if item["rule_id"] not in IGNORED_INCOME_RULE_IDS
+        or item["rule_id"] == "COMP_YOY_CHANGE"
+        and (item["record_ref"], item["period"], item["observed_value"]) in suspicious
+    ]
 
 
-__all__ = ["numeric_anomalies", "numeric_rule_ids"]
+__all__ = ["IGNORED_INCOME_RULE_IDS", "active_numeric_anomalies", "numeric_anomalies"]

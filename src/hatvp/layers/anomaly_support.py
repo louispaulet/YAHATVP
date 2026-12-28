@@ -63,6 +63,24 @@ def numeric_value(row: dict[str, Any]) -> float | None:
     return float(value) if isinstance(value, (int, float)) and value is not None else None
 
 
+def role_name(row: dict[str, Any]) -> str:
+    """Return the declared role and employer used as comparison context."""
+
+    role = row.get("income_type") or row.get("source_section") or ""
+    raw_record = row.get("raw_record_json") or {}
+    if isinstance(raw_record, str):
+        try:
+            raw_record = json.loads(raw_record)
+        except json.JSONDecodeError:
+            raw_record = {}
+    employer = (
+        raw_record.get("employeur", raw_record.get("employer", ""))
+        if isinstance(raw_record, dict)
+        else ""
+    )
+    return f"{str(role).strip().casefold()}|{str(employer).strip().casefold()}"
+
+
 def text_value(value: Any) -> str | None:
     """Keep scalar and structured evidence within text-valued table fields."""
 
@@ -73,14 +91,3 @@ def text_value(value: Any) -> str | None:
         if isinstance(value, str)
         else json.dumps(value, ensure_ascii=False, sort_keys=True, default=str)
     )
-
-
-__all__ = [
-    "declarant_key",
-    "field_period",
-    "numeric_value",
-    "occurrence",
-    "parent_map",
-    "record_ref",
-    "text_value",
-]

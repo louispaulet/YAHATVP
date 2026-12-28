@@ -14,8 +14,9 @@ recovery are documented in the
 
 ## Open work
 
-- [ ] Verify the push-triggered dashboard deployment and live salary-analysis
-  cache miss for the outlier-query fix.
+- [ ] Verify CI, deploy the ingestion image and dashboard query/frontend, replay
+  Gold to materialize current income anomalies, and confirm the live salary
+  chart excludes the source outlier with a cache-busted response.
 - [ ] Label the one current legacy root-path declaration whose
   `ingestion_source` is null; its XML loads, but the detail page reports no
   source name. Infer the source only from the documented legacy object path.

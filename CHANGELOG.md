@@ -15,10 +15,13 @@ The complete earlier release history is preserved in
   declaration, joined through its source record key. Exclude active income
   anomaly records and ineligible values, and bump the frontend cache schema to
   8 so cached chart results are bypassed after deployment.
+- Record the source comparison, cause, regression evidence, and data-quality
+  edge cases in the
+  [salary outlier case report](reports/03-validation/2026-12-28-salary-transcription-outlier.md).
 
 ### Verified
 
-- Full pipeline tests passed (195), Worker tests passed (15), bridge tests
+- Full pipeline tests passed (196), Worker tests passed (15), bridge tests
   passed (49), frontend tests passed (48), and the frontend production build
   succeeded. Ruff check and format check passed, and `uv build` produced the
   source distribution and wheel. The push-triggered dashboard deployment and
