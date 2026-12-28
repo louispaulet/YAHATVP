@@ -44,6 +44,13 @@ recovery are documented in the
 
 ## Recent completed work
 
+- [x] Added one-week Cloudflare Workers caching for requested fixed summary and
+  chart slices. Cache URLs include the snapshot date and SHA-256 digest of the
+  fully-published GCS state marker, so a successful state change moves requests
+  to fresh entries even when the date stays the same. Health, search,
+  person-specific analysis, and declaration detail remain uncached. Dashboard
+  checks pass; production publication still requires the explicit
+  authorization specified in the deployment runbook.
 - [x] Fixed declaration detail lookup for preserved sources in PR #54, deployed
   the bridge and frontend, and verified matching XML for both Wayback streams.
   Production has 11,296 archive-only declaration UUIDs in snapshot `2026-12-28`;

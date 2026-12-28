@@ -33,6 +33,7 @@ const declaration = {
   declaration: { ...search.results[0], sourceId: "wayback_github" },
   rawXml: declarationXmlFixtures[0],
 };
+const snapshotVersion = { snapshotDate: dashboard.snapshotDate, cacheVersion: "a".repeat(64) };
 
 describe("dashboard application", () => {
   afterEach(() => {
@@ -44,7 +45,7 @@ describe("dashboard application", () => {
     window.localStorage?.clear();
     vi.stubGlobal("fetch", vi.fn().mockImplementation((url: string) => {
       const path = new URL(url).pathname;
-      const payload = path.endsWith("/overview") ? dashboard : path.endsWith("/health") ? health : path.endsWith("/income") ? income : path.endsWith("/assets") ? assets : path.endsWith("/gender") ? gender : path.endsWith("/highlights") ? highlights : path.endsWith("/search") ? search : path.endsWith("/simple-analysis") ? simpleAnalysis : path.endsWith("/age-analysis") ? ageAnalysis : path.includes("/declarations/") ? declaration : declarations;
+      const payload = path.endsWith("/version") ? snapshotVersion : path.endsWith("/overview") ? dashboard : path.endsWith("/health") ? health : path.endsWith("/income") ? income : path.endsWith("/assets") ? assets : path.endsWith("/gender") ? gender : path.endsWith("/highlights") ? highlights : path.endsWith("/search") ? search : path.endsWith("/simple-analysis") ? simpleAnalysis : path.endsWith("/age-analysis") ? ageAnalysis : path.includes("/declarations/") ? declaration : declarations;
       return Promise.resolve(new Response(JSON.stringify(payload), { status: 200 }));
     }));
   });

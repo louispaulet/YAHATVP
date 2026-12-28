@@ -1,3 +1,4 @@
+import hashlib
 import json
 from types import SimpleNamespace
 
@@ -85,6 +86,38 @@ def test_bridge_requires_bearer_token(monkeypatch):
     result = main.dashboard(request(headers={"Authorization": "Bearer wrong"}))
     assert result[1] == 401
     assert body(result)["error"]["code"] == "UNAUTHORIZED"
+
+
+def test_bridge_returns_snapshot_version_from_success_state(monkeypatch):
+    state_bytes = b'{"snapshot_date":"2026-08-18"}'
+
+    class Blob:
+        def download_as_bytes(self):
+            return state_bytes
+
+    class Bucket:
+        def blob(self, path):
+            assert path == "hatvp/state/latest.json"
+            return Blob()
+
+    class Storage:
+        def bucket(self, name):
+            assert name == "bucket"
+            return Bucket()
+
+    monkeypatch.setenv("BRIDGE_TOKEN", "secret")
+    monkeypatch.setenv("HATVP_BUCKET", "bucket")
+    monkeypatch.setenv("HATVP_PREFIX", "hatvp")
+    monkeypatch.setattr(service, "storage_client", Storage)
+
+    result = main.dashboard(request(path="/v1/dashboard/version", headers=AUTH))
+
+    assert result[1] == 200
+    assert body(result) == {
+        "snapshotDate": "2026-08-18",
+        "cacheVersion": hashlib.sha256(state_bytes).hexdigest(),
+    }
+    assert result[2]["Cache-Control"] == "no-store"
 
 
 def test_bridge_returns_overview_slice(monkeypatch):

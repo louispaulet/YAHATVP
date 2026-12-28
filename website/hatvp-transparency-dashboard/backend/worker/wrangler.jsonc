@@ -3,6 +3,9 @@
   "name": "hatvp-transparency-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-08-19",
+  "cache": {
+    "enabled": true
+  },
   "observability": {
     "enabled": true
   },

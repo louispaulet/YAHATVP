@@ -12,8 +12,12 @@ import type {
 } from "./types";
 
 const HEALTH_PATH = "/healthz";
-const CACHE_CONTROL = "public, max-age=300, s-maxage=600";
+const WEEK_CACHE_CONTROL = "public, max-age=604800, s-maxage=604800";
+const NO_CACHE_CONTROL = "no-store";
+const SNAPSHOT_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const CACHE_VERSION_PATTERN = /^[a-f0-9]{64}$/;
 const DASHBOARD_SLICE_ROUTES = {
+  "/api/dashboard/version": "/v1/dashboard/version",
   "/api/dashboard/overview": "/v1/dashboard/overview",
   "/api/dashboard/income": "/v1/dashboard/income",
   "/api/dashboard/assets": "/v1/dashboard/assets",
@@ -26,6 +30,15 @@ const DASHBOARD_SLICE_ROUTES = {
   "/api/dashboard/age-analysis": "/v1/dashboard/age-analysis",
 } as const;
 const DASHBOARD_DECLARATION_PREFIX = "/api/dashboard/declarations/";
+const CACHEABLE_SNAPSHOT_ROUTES = new Set([
+  "/api/dashboard/overview",
+  "/api/dashboard/income",
+  "/api/dashboard/assets",
+  "/api/dashboard/declarations",
+  "/api/dashboard/gender",
+  "/api/dashboard/highlights",
+  "/api/dashboard/simple-analysis",
+]);
 
 type Fetcher = typeof fetch;
 
@@ -73,6 +86,14 @@ function isDashboardOverviewResponse(value: unknown): value is DashboardOverview
   return isRecord(tables) && ["declarations", "people", "incomes", "assets"].every(
     (name) => typeof tables[name] === "number",
   );
+}
+
+function isDashboardVersionResponse(
+  value: unknown,
+): value is { snapshotDate: string; cacheVersion: string } {
+  return isRecord(value) && typeof value.snapshotDate === "string"
+    && SNAPSHOT_DATE_PATTERN.test(value.snapshotDate)
+    && typeof value.cacheVersion === "string" && CACHE_VERSION_PATTERN.test(value.cacheVersion);
 }
 
 function isDashboardHealthResponse(value: unknown): value is DashboardHealthResponse {
@@ -164,6 +185,7 @@ async function proxySlice(
   upstreamPath: string,
   validate: (value: unknown) => boolean,
   upstreamSearch = "",
+  cacheControl = NO_CACHE_CONTROL,
 ): Promise<Response> {
   if (!env.BRIDGE_URL || !env.BRIDGE_TOKEN) {
     return jsonResponse(request, env, errorPayload("CONFIGURATION_ERROR", "API is not configured"), 500);
@@ -194,7 +216,7 @@ async function proxySlice(
   if (!validate(payload)) {
     return jsonResponse(request, env, errorPayload("INVALID_UPSTREAM_RESPONSE", "Dashboard data is invalid"), 502);
   }
-  return jsonResponse(request, env, payload, 200, { "Cache-Control": CACHE_CONTROL });
+  return jsonResponse(request, env, payload, 200, { "Cache-Control": cacheControl });
 }
 
 export async function handleRequest(
@@ -212,7 +234,9 @@ export async function handleRequest(
     return new Response(null, { status: 204, headers: corsHeaders(request, env) });
   }
   if (slicePath && request.method === "GET") {
-    const validate = slicePath.endsWith("/health")
+    const validate = slicePath.endsWith("/version")
+      ? isDashboardVersionResponse
+      : slicePath.endsWith("/health")
       ? isDashboardHealthResponse
       : slicePath.endsWith("/overview")
       ? isDashboardOverviewResponse
@@ -228,7 +252,14 @@ export async function handleRequest(
             ? isDashboardAgeAnalysisResponse
         : isDashboardBreakdownResponse;
     const search = slicePath.endsWith("/search") || slicePath.endsWith("/age-analysis") ? new URL(request.url).search : "";
-    return proxySlice(request, env, fetcher, slicePath, validate, search);
+    const snapshot = url.searchParams.get("snapshot") ?? "";
+    const version = url.searchParams.get("version") ?? "";
+    const cacheControl = CACHEABLE_SNAPSHOT_ROUTES.has(url.pathname)
+      && SNAPSHOT_DATE_PATTERN.test(snapshot)
+      && CACHE_VERSION_PATTERN.test(version)
+      ? WEEK_CACHE_CONTROL
+      : NO_CACHE_CONTROL;
+    return proxySlice(request, env, fetcher, slicePath, validate, search, cacheControl);
   }
   const id = declarationId(url.pathname);
   if (id && request.method === "OPTIONS") {

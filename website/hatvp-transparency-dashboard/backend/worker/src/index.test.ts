@@ -7,6 +7,7 @@ const env: WorkerEnv = {
   BRIDGE_TOKEN: "fixture-token",
   FRONTEND_ORIGIN: "https://louispaulet.github.io,http://localhost:5173",
 };
+const cacheVersion = "a".repeat(64);
 
 const overview: DashboardOverviewResponse = {
   snapshotDate: "2026-08-18",
@@ -119,12 +120,12 @@ describe("dashboard Worker", () => {
       new Response(JSON.stringify(overview), { status: 200 }),
     );
     const response = await handleRequest(
-      request("/api/dashboard/overview", { headers: { Origin: "https://louispaulet.github.io" } }),
+      request(`/api/dashboard/overview?snapshot=2026-08-18&version=${cacheVersion}`, { headers: { Origin: "https://louispaulet.github.io" } }),
       env,
       fetcher,
     );
     expect(response.status).toBe(200);
-    expect(response.headers.get("Cache-Control")).toContain("max-age=300");
+    expect(response.headers.get("Cache-Control")).toBe("public, max-age=604800, s-maxage=604800");
     expect(await response.json()).toEqual(overview);
     expect(fetcher).toHaveBeenCalledWith(
       "https://bridge.example.test/v1/dashboard/overview",
@@ -141,8 +142,37 @@ describe("dashboard Worker", () => {
     const response = await handleRequest(request("/api/dashboard/health"), env, fetcher);
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(health);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
     expect(fetcher).toHaveBeenCalledWith(
       "https://bridge.example.test/v1/dashboard/health",
+      expect.anything(),
+    );
+  });
+
+  it("keeps summary responses uncached without a complete snapshot key", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify(overview), { status: 200 }),
+    );
+    const response = await handleRequest(
+      request("/api/dashboard/overview?snapshot=2026-08-18"),
+      env,
+      fetcher,
+    );
+
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("returns the latest completed snapshot version without caching it", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ snapshotDate: "2026-08-18", cacheVersion }), { status: 200 }),
+    );
+    const response = await handleRequest(request("/api/dashboard/version"), env, fetcher);
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(await response.json()).toEqual({ snapshotDate: "2026-08-18", cacheVersion });
+    expect(fetcher).toHaveBeenCalledWith(
+      "https://bridge.example.test/v1/dashboard/version",
       expect.anything(),
     );
   });
@@ -225,6 +255,7 @@ describe("dashboard Worker", () => {
     );
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(declaration);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
     expect(fetcher).toHaveBeenCalledWith(
       "https://bridge.example.test/v1/dashboard/declarations/fixture-uuid-1",
       expect.anything(),

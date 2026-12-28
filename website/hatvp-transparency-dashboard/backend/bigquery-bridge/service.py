@@ -1,5 +1,6 @@
 """Cloud execution and response dispatch for the dashboard bridge."""
 
+import hashlib
 import json
 import os
 from typing import Any
@@ -50,6 +51,22 @@ def raw_declaration_xml(
         declaration_uuid,
         source_object,
     )
+
+
+def run_version() -> tuple[str, int, dict[str, str]]:
+    """Return the last fully published snapshot from the pipeline state marker."""
+
+    try:
+        path = f"{configured_prefix()}/state/latest.json"
+        state_bytes = storage_client().bucket(configured_bucket()).blob(path).download_as_bytes()
+        state = json.loads(state_bytes)
+        snapshot_date = state.get("snapshot_date")
+        if not isinstance(snapshot_date, str) or not snapshot_date:
+            return response(error_payload("NO_DATA", "No dashboard snapshot is available"), 404)
+        cache_version = hashlib.sha256(state_bytes).hexdigest()
+        return response({"snapshotDate": snapshot_date, "cacheVersion": cache_version}, 200)
+    except Exception:
+        return response(error_payload("STATE_UNAVAILABLE", "Dashboard version is unavailable"), 502)
 
 
 def run_dashboard(view: str = "overview") -> tuple[str, int, dict[str, str]]:

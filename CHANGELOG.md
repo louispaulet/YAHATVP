@@ -3,6 +3,27 @@
 The complete earlier release history is preserved in
 [`documentation_archive/20261121T192159Z_CHANGELOG.md`](documentation_archive/20261121T192159Z_CHANGELOG.md).
 
+## 2026-12-28 — Cache dashboard slices by published snapshot
+
+### Changed
+
+- Enabled Cloudflare Workers Cache with a one-week TTL for requested fixed
+  summary and chart slices. The frontend reads the uncached snapshot date and
+  SHA-256 digest of `state/latest.json` from the bridge and includes both in
+  cacheable data URLs. After the pipeline advances state on full success,
+  requests use fresh cache keys, including for a same-date replay with changed
+  state.
+- Kept pipeline health, declaration search and details, and person-specific
+  age analysis uncached. Data remains request-driven and is not prewarmed.
+
+### Verified
+
+- Worker tests passed (15), Worker TypeScript checks passed, bridge tests passed
+  (49), frontend tests passed (48), and the frontend production build passed.
+  Wrangler's local dry run also built the configured Worker successfully.
+- Production publication remains pending explicit authorization under the
+  repository deployment runbook.
+
 ## 2026-12-28 — Load preserved declaration details
 
 ### Changed

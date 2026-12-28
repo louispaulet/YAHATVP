@@ -801,7 +801,17 @@ parameterized search matches public declarant and declaration metadata plus
 published income/asset labels. A declaration detail route accepts only a public
 declaration UUID, reads the corresponding immutable `declarations.xml` object,
 and returns the matching `<declaration>` node; the full feed is never sent to
-the browser. The Worker adds CORS and a short cache header to each public route.
+the browser. The Worker adds CORS to public responses and uses Cloudflare
+Workers Cache for the fixed overview, income, assets, declaration-count,
+gender, highlights, and simple-analysis slices. These requested slices have a
+one-week browser and edge TTL. Before fetching one, the frontend reads the
+uncached version route, backed by GCS
+`state/latest.json`, and adds its snapshot date and SHA-256 digest to the data
+URL. The pipeline advances this marker only after every required stage
+succeeds, so any changed published state selects fresh cache keys without a
+Cloudflare purge credential or prewarming every route. An unchanged successful
+run keeps the same keys. Pipeline health, search, person-specific age analysis,
+and declaration-detail responses remain uncached.
 The frontend starts all four requests independently, preserves each panel’s
 layout with a slow-blinking loading shell, and lazy-loads the interactive
 [Recharts](https://recharts.org/) module for the average-annual-income versus

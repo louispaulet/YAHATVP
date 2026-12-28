@@ -25,9 +25,11 @@ from service import (
     run_highlights,
     run_search,
     run_simple_analysis,
+    run_version,
 )
 
 SLICE_ROUTES = {
+    "/v1/dashboard/version": "version",
     "/v1/dashboard/overview": "overview",
     "/v1/dashboard/income": "income",
     "/v1/dashboard/assets": "assets",
@@ -103,6 +105,8 @@ def dashboard_route(request: Any) -> tuple[str, int, dict[str, str]]:
         return run_age_analysis(search_term)
     if dashboard_view(request) == "simple-analysis":
         return run_simple_analysis()
+    if dashboard_view(request) == "version":
+        return run_version()
     if dashboard_view(request) == "highlights":
         return run_highlights()
     if dashboard_view(request) == "health":

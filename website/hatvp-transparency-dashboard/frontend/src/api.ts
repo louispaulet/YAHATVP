@@ -12,6 +12,7 @@ import type {
 
 const DEFAULT_API_URL = "http://localhost:8787";
 const DASHBOARD_SCHEMA = "7";
+let snapshotVersionRequest: Promise<{ snapshotDate: string; cacheVersion: string }> | null = null;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -96,11 +97,17 @@ function isAgeAnalysisResponse(value: unknown): value is AgeAnalysisResponse {
       && typeof asset.metricEligible === "boolean");
 }
 
-async function fetchJson<T>(path: string, validate: (value: unknown) => value is T, signal?: AbortSignal): Promise<T> {
+async function fetchJson<T>(
+  path: string,
+  validate: (value: unknown) => value is T,
+  signal?: AbortSignal,
+  cache?: RequestCache,
+): Promise<T> {
   const baseUrl = import.meta.env.VITE_API_BASE_URL || DEFAULT_API_URL;
+  const init: RequestInit = { headers: { Accept: "application/json" }, signal };
+  if (cache) init.cache = cache;
   const response = await fetch(`${baseUrl.replace(/\/$/, "")}${path}`, {
-    headers: { Accept: "application/json" },
-    signal,
+    ...init,
   });
   if (!response.ok) throw new Error("Dashboard data could not be loaded.");
   const payload: unknown = await response.json();
@@ -108,32 +115,67 @@ async function fetchJson<T>(path: string, validate: (value: unknown) => value is
   return payload;
 }
 
+function isSnapshotVersion(
+  value: unknown,
+): value is { snapshotDate: string; cacheVersion: string } {
+  return isRecord(value) && typeof value.snapshotDate === "string"
+    && /^\d{4}-\d{2}-\d{2}$/.test(value.snapshotDate)
+    && typeof value.cacheVersion === "string" && /^[a-f0-9]{64}$/.test(value.cacheVersion);
+}
+
+function fetchSnapshotVersion(): Promise<{ snapshotDate: string; cacheVersion: string }> {
+  if (!snapshotVersionRequest) {
+    snapshotVersionRequest = fetchJson(
+      `/api/dashboard/version?schema=${DASHBOARD_SCHEMA}`,
+      isSnapshotVersion,
+      undefined,
+      "no-store",
+    ).finally(() => {
+      snapshotVersionRequest = null;
+    });
+  }
+  return snapshotVersionRequest;
+}
+
+async function fetchSnapshotJson<T>(
+  path: string,
+  validate: (value: unknown) => value is T,
+  signal?: AbortSignal,
+): Promise<T> {
+  const version = await fetchSnapshotVersion();
+  return fetchJson(
+    `${path}&snapshot=${encodeURIComponent(version.snapshotDate)}&version=${version.cacheVersion}`,
+    validate,
+    signal,
+  );
+}
+
 export function fetchOverview(signal?: AbortSignal): Promise<DashboardOverviewResponse> {
-  return fetchJson(`/api/dashboard/overview?schema=${DASHBOARD_SCHEMA}`, isOverviewResponse, signal);
+  return fetchSnapshotJson(`/api/dashboard/overview?schema=${DASHBOARD_SCHEMA}`, isOverviewResponse, signal);
 }
 
 export function fetchHealth(signal?: AbortSignal): Promise<DashboardHealthResponse> {
-  return fetchJson(`/api/dashboard/health?schema=${DASHBOARD_SCHEMA}`, isHealthResponse, signal);
+  return fetchJson(`/api/dashboard/health?schema=${DASHBOARD_SCHEMA}`, isHealthResponse, signal, "no-store");
 }
 
 export function fetchIncome(signal?: AbortSignal): Promise<DashboardBreakdownResponse> {
-  return fetchJson(`/api/dashboard/income?schema=${DASHBOARD_SCHEMA}`, isBreakdownResponse, signal);
+  return fetchSnapshotJson(`/api/dashboard/income?schema=${DASHBOARD_SCHEMA}`, isBreakdownResponse, signal);
 }
 
 export function fetchAssets(signal?: AbortSignal): Promise<DashboardBreakdownResponse> {
-  return fetchJson(`/api/dashboard/assets?schema=${DASHBOARD_SCHEMA}`, isBreakdownResponse, signal);
+  return fetchSnapshotJson(`/api/dashboard/assets?schema=${DASHBOARD_SCHEMA}`, isBreakdownResponse, signal);
 }
 
 export function fetchDeclarations(signal?: AbortSignal): Promise<DashboardBreakdownResponse> {
-  return fetchJson(`/api/dashboard/declarations?schema=${DASHBOARD_SCHEMA}`, isBreakdownResponse, signal);
+  return fetchSnapshotJson(`/api/dashboard/declarations?schema=${DASHBOARD_SCHEMA}`, isBreakdownResponse, signal);
 }
 
 export function fetchGender(signal?: AbortSignal): Promise<DashboardGenderResponse> {
-  return fetchJson(`/api/dashboard/gender?schema=${DASHBOARD_SCHEMA}`, isGenderResponse, signal);
+  return fetchSnapshotJson(`/api/dashboard/gender?schema=${DASHBOARD_SCHEMA}`, isGenderResponse, signal);
 }
 
 export function fetchHighlights(signal?: AbortSignal): Promise<DashboardHighlightsResponse> {
-  return fetchJson(`/api/dashboard/highlights?schema=${DASHBOARD_SCHEMA}`, isHighlightsResponse, signal);
+  return fetchSnapshotJson(`/api/dashboard/highlights?schema=${DASHBOARD_SCHEMA}`, isHighlightsResponse, signal);
 }
 
 export function fetchSearch(query: string, signal?: AbortSignal): Promise<DashboardSearchResponse> {
@@ -145,7 +187,7 @@ export function fetchDeclaration(uuid: string, signal?: AbortSignal): Promise<Da
 }
 
 export function fetchSimpleAnalysis(signal?: AbortSignal): Promise<SimpleAnalysisResponse> {
-  return fetchJson(`/api/dashboard/simple-analysis?schema=${DASHBOARD_SCHEMA}`, isSimpleAnalysisResponse, signal);
+  return fetchSnapshotJson(`/api/dashboard/simple-analysis?schema=${DASHBOARD_SCHEMA}`, isSimpleAnalysisResponse, signal);
 }
 
 export function fetchAgeAnalysis(query: string, signal?: AbortSignal): Promise<AgeAnalysisResponse> {
