@@ -25,7 +25,9 @@ The complete earlier release history is preserved in
   (49), frontend production build passed, Worker tests passed (16), and Worker
   typecheck passed.
 - The local fixture-backed browser preview verified the default unchecked mode
-  and the opt-in history mode. This change has not been deployed.
+  and the opt-in history mode. PR
+  [#55](https://github.com/louispaulet/YAHATVP/pull/55) is open. This change
+  has not been deployed.
 
 ## 2026-12-29 — Prevent CORS cache failures in analysis
 

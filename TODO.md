@@ -59,7 +59,9 @@ recovery are documented in the
   birth day/month, with an unchecked option for earlier versions confirmed as
   published. Root tests passed (196), frontend tests (49), Worker tests (16),
   frontend build, Worker typecheck, and Ruff checks passed. The local preview
-  and pull request remain to be completed.
+  verified both modes with synthetic rows, and PR
+  [#55](https://github.com/louispaulet/YAHATVP/pull/55) is open. No production
+  deployment was performed.
 - [x] Corrected the salary age-bin chart and its anomaly coverage. The actual
   65–69 spike was Richard Chemla's €9,857,616,834 income row, which now has
   active concatenated-value, implausible-amount, and year-over-year findings
