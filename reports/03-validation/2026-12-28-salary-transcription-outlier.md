@@ -24,7 +24,9 @@ An earlier check focused on Nathalie Goulet because her 2023 declaration has a
 separate €61,112,258 activity amount beside a €61,122 mandate amount. That was
 an incorrect attribution for this chart. In Gold, her €61,112,258 row was
 already marked metric-ineligible with active anomaly rules. It was not the
-record that passed the salary chart filter.
+record that passed the salary chart filter. Her
+[2023 HATVP declaration](https://www.hatvp.fr/livraison/dossiers/goulet-nathalie-dia28532-senateur-61.pdf#page=2)
+shows the distinct activity and mandate amounts.
 
 ## What happened
 
@@ -40,6 +42,10 @@ snapshot `2026-12-28`. The same value in earlier snapshots had been flagged
 with `COMP_CONCATENATED_VALUE` and `COMP_IMPLAUSIBLE_AMOUNT`. The latest
 snapshot therefore lost an anomaly classification that had existed before,
 which is why the row passed the chart's anomaly and eligibility filters.
+
+After the forced replay, the 2026-12-29 Gold row is flagged with
+`COMP_CONCATENATED_VALUE`, `COMP_IMPLAUSIBLE_AMOUNT`, and `COMP_YOY_CHANGE`.
+Its `metric_eligible` value is false, and its raw value remains unchanged.
 
 The old chart query also did not require the exact Bronze source record key,
 current Gold activity state, or an active income-anomaly registry status when
@@ -94,11 +100,18 @@ transcription anomalies and should not be clipped automatically.
   follow-up run
   [52410667467](https://github.com/louispaulet/YAHATVP/actions/runs/52410667467)
   passed and deployed the ingestion image from commit `53b5ccc`.
+- The follow-up regression and documentation commit `327c78b` passed GitHub
+  Actions run
+  [52412891399](https://github.com/louispaulet/YAHATVP/actions/runs/52412891399).
 - The dashboard bridge is serving Cloud Run revision
   `hatvp-dashboard-api-00040-x59`. Worker version
   `1565d2b6-20c2-4a49-8c6d-23aaaf6f2ead` and the GitHub Pages frontend were
   published. The Worker health route, frontend, and schema-8 salary-analysis
   route returned HTTP 200.
-- Forced replay `hatvp-ingestion-vwsjf` is in progress. Confirm its completion,
-  inspect the refreshed Gold and anomaly-registry rows, then record the final
-  chart values and cache-busted smoke-test result here.
+- Forced replay `hatvp-ingestion-vwsjf` succeeded with
+  `SUCCESS_WITH_WARNINGS`, loaded all 13 BigQuery tables including
+  `anomaly_registry`, and advanced `state/latest.json` to `2026-12-29`.
+- The refreshed Gold row is metric-ineligible with the concatenated-value,
+  implausible-amount, and year-over-year rules active. A versioned
+  schema-8 request returned `CF-Cache-Status: MISS`. The 65–69 bin now reports
+  7,906 rows, a €24,260.31 average, and a €15,570.50 median.

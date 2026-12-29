@@ -27,8 +27,30 @@ The complete earlier release history is preserved in
 - Full pipeline tests passed (196), Worker tests passed (15), bridge tests
   passed (49), frontend tests passed (48), and the frontend production build
   succeeded. Ruff check and format check passed, and `uv build` produced the
-  source distribution and wheel. The push-triggered dashboard deployment and
-  live cache-miss check remain open in `TODO.md`.
+  source distribution and wheel.
+- The first CI run
+  [52409546370](https://github.com/louispaulet/YAHATVP/actions/runs/52409546370)
+  failed the Python module line-budget check and skipped deployment. The
+  follow-up runs below passed after the rules were integrated into existing
+  modules.
+- GitHub Actions run
+  [52410667467](https://github.com/louispaulet/YAHATVP/actions/runs/52410667467)
+  passed and deployed the ingestion image from `53b5ccc`. Forced execution
+  `hatvp-ingestion-vwsjf` completed `SUCCESS_WITH_WARNINGS`, loaded all 13
+  BigQuery tables including `anomaly_registry`, and advanced
+  `state/latest.json` to snapshot `2026-12-29`.
+- The follow-up regression/documentation commit also passed GitHub Actions run
+  [52412891399](https://github.com/louispaulet/YAHATVP/actions/runs/52412891399).
+- Gold now flags Richard Chemla's €9,857,616,834 2017 income with
+  `COMP_CONCATENATED_VALUE`, `COMP_IMPLAUSIBLE_AMOUNT`, and
+  `COMP_YOY_CHANGE`. `metric_eligible` is false.
+- Dashboard bridge revision `hatvp-dashboard-api-00040-x59`, Worker version
+  `1565d2b6-20c2-4a49-8c6d-23aaaf6f2ead`, and the GitHub Pages frontend are
+  deployed. The schema-8 cache-busted analysis returned `CF-Cache-Status: MISS`
+  for snapshot `2026-12-29`; the 65–69 bin now has 7,906 rows, a €24,260.31
+  average, and a €15,570.50 median. Frontend and Worker health returned HTTP
+  200. Detailed evidence is in the
+  [case report](reports/03-validation/2026-12-28-salary-transcription-outlier.md).
 
 ## 2026-12-28 — Cache dashboard slices by published snapshot
 

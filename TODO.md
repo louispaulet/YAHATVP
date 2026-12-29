@@ -6,7 +6,7 @@ and earlier TODO archives.
 
 ## Current status
 
-The latest fully processed production snapshot is 2026-12-28. Production
+The latest fully processed production snapshot is 2026-12-29. Production
 `state/latest.json` records the HATVP website and both Wayback sources, and the
 dashboard API reports the same snapshot. The Dec 21 transient HATVP failure and
 recovery are documented in the
@@ -14,9 +14,6 @@ recovery are documented in the
 
 ## Open work
 
-- [ ] Verify CI, deploy the ingestion image and dashboard query/frontend, replay
-  Gold to materialize current income anomalies, and confirm the live salary
-  chart excludes the source outlier with a cache-busted response.
 - [ ] Label the one current legacy root-path declaration whose
   `ingestion_source` is null; its XML loads, but the detail page reports no
   source name. Infer the source only from the documented legacy object path.
@@ -47,6 +44,14 @@ recovery are documented in the
 
 ## Recent completed work
 
+- [x] Corrected the salary age-bin chart and its anomaly coverage. The actual
+  65–69 spike was Richard Chemla's €9,857,616,834 income row, which now has
+  active concatenated-value, implausible-amount, and year-over-year findings
+  and is metric-ineligible. CI run `52410667467` passed; replay
+  `hatvp-ingestion-vwsjf` loaded all 13 tables and advanced state to 2026-12-29.
+  The deployed schema-8 analysis returned a cache miss and a 65–69 mean of
+  €24,260.31. See the
+  [salary outlier case report](reports/03-validation/2026-12-28-salary-transcription-outlier.md).
 - [x] Added one-week Cloudflare Workers caching for requested fixed summary and
   chart slices. Cache URLs include the snapshot date and SHA-256 digest of the
   fully-published GCS state marker, so a successful state change moves requests
