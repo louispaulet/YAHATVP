@@ -3,6 +3,30 @@
 The complete earlier release history is preserved in
 [`documentation_archive/20261121T192159Z_CHANGELOG.md`](documentation_archive/20261121T192159Z_CHANGELOG.md).
 
+## 2026-12-29 — Prevent CORS cache failures in analysis
+
+### Changed
+
+- Always vary Worker responses by `Origin`, and only give the week-long cache
+  policy to complete snapshot URLs requested from an allowed browser origin.
+  Other requests use `no-store` so an originless request cannot populate a
+  response without the dashboard's CORS header.
+- Bumped the frontend cache schema from 8 to 9 to bypass the stale response.
+- Documented the diagnosis and local/production checks in the
+  [analysis CORS cache report](reports/03-validation/2026-12-29-dashboard-analysis-cors-cache.md).
+
+### Verified
+
+- Local Worker tests passed (16), Worker typecheck passed, bridge tests passed
+  (49), frontend tests passed (48), and the production frontend build passed.
+  A local Vite page with a fixture bridge rendered the salary chart without
+  browser errors.
+- Worker version `9fce2ac4-aaa3-45c2-aeb0-173cc2c8f15b` was deployed and the
+  frontend was published to GitHub Pages. A fresh public page loaded schema 9;
+  the analysis response returned HTTP 200 with the expected CORS headers and
+  `CF-Cache-Status: MISS`. The 65–69 bin remained at 7,906 rows, a €24,260.31
+  average, and a €15,570.50 median.
+
 ## 2026-12-28 — Exclude salary transcription outliers
 
 ### Changed

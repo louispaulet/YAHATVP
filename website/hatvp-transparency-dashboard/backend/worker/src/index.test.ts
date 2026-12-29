@@ -126,6 +126,7 @@ describe("dashboard Worker", () => {
     );
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("public, max-age=604800, s-maxage=604800");
+    expect(response.headers.get("Vary")).toBe("Origin");
     expect(await response.json()).toEqual(overview);
     expect(fetcher).toHaveBeenCalledWith(
       "https://bridge.example.test/v1/dashboard/overview",
@@ -160,6 +161,22 @@ describe("dashboard Worker", () => {
     );
 
     expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("does not cache a snapshot response without an allowed browser origin", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify(simpleAnalysis), { status: 200 }),
+    );
+    const response = await handleRequest(
+      request(`/api/dashboard/simple-analysis?snapshot=2026-08-18&version=${cacheVersion}`),
+      env,
+      fetcher,
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(response.headers.get("Vary")).toBe("Origin");
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBeNull();
   });
 
   it("returns the latest completed snapshot version without caching it", async () => {

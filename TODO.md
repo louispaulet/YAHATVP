@@ -44,6 +44,12 @@ recovery are documented in the
 
 ## Recent completed work
 
+- [x] Fixed the analysis panel's CORS/cache failure. Originless requests no
+  longer populate the shared one-week cache, and the frontend uses cache schema
+  9. Local fixture-backed page and tests passed. Worker version
+  `9fce2ac4-aaa3-45c2-aeb0-173cc2c8f15b` and the frontend are deployed; a fresh
+  public page rendered the salary chart with HTTP 200. See the
+  [CORS cache report](reports/03-validation/2026-12-29-dashboard-analysis-cors-cache.md).
 - [x] Corrected the salary age-bin chart and its anomaly coverage. The actual
   65–69 spike was Richard Chemla's €9,857,616,834 income row, which now has
   active concatenated-value, implausible-amount, and year-over-year findings

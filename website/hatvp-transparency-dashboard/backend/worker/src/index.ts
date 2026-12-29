@@ -46,13 +46,16 @@ function allowedOrigins(configured: string): Set<string> {
   return new Set(configured.split(",").map((origin) => origin.trim()).filter(Boolean));
 }
 
+function allowedOrigin(request: Request, env: WorkerEnv): string | null {
+  const origin = request.headers.get("Origin");
+  return origin && allowedOrigins(env.FRONTEND_ORIGIN).has(origin) ? origin : null;
+}
+
 function corsHeaders(request: Request, env: WorkerEnv): Headers {
   const headers = new Headers();
-  const origin = request.headers.get("Origin");
-  if (origin && allowedOrigins(env.FRONTEND_ORIGIN).has(origin)) {
-    headers.set("Access-Control-Allow-Origin", origin);
-    headers.set("Vary", "Origin");
-  }
+  headers.set("Vary", "Origin");
+  const origin = allowedOrigin(request, env);
+  if (origin) headers.set("Access-Control-Allow-Origin", origin);
   headers.set("Access-Control-Allow-Methods", "GET, OPTIONS");
   headers.set("Access-Control-Allow-Headers", "Content-Type");
   return headers;
@@ -254,7 +257,9 @@ export async function handleRequest(
     const search = slicePath.endsWith("/search") || slicePath.endsWith("/age-analysis") ? new URL(request.url).search : "";
     const snapshot = url.searchParams.get("snapshot") ?? "";
     const version = url.searchParams.get("version") ?? "";
+    const hasAllowedOrigin = allowedOrigin(request, env) !== null;
     const cacheControl = CACHEABLE_SNAPSHOT_ROUTES.has(url.pathname)
+      && hasAllowedOrigin
       && SNAPSHOT_DATE_PATTERN.test(snapshot)
       && CACHE_VERSION_PATTERN.test(version)
       ? WEEK_CACHE_CONTROL
