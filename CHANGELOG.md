@@ -24,8 +24,9 @@ The complete earlier release history is preserved in
 - Worker version `9fce2ac4-aaa3-45c2-aeb0-173cc2c8f15b` was deployed and the
   frontend was published to GitHub Pages. A fresh public page loaded schema 9;
   the analysis response returned HTTP 200 with the expected CORS headers and
-  `CF-Cache-Status: MISS`. The 65–69 bin remained at 7,906 rows, a €24,260.31
-  average, and a €15,570.50 median.
+  `CF-Cache-Status: MISS`. A second fresh browser context received a cache hit
+  with the same CORS header and loaded the panel. The 65–69 bin remained at
+  7,906 rows, a €24,260.31 average, and a €15,570.50 median.
 - GitHub Actions run
   [52415812124](https://github.com/louispaulet/YAHATVP/actions/runs/52415812124)
   passed its test, deployment-configuration, and deploy jobs for commit

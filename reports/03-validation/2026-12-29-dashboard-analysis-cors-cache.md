@@ -48,7 +48,9 @@ request without an `Origin` header. The data endpoint itself returned HTTP 200.
   the old HTML from the Pages edge cache. A fresh browser context then loaded
   the new schema-9 asset. The live analysis request returned HTTP 200 with
   `Access-Control-Allow-Origin: https://yahatvp.thefrenchartist.dev`,
-  `Vary: Origin`, and `CF-Cache-Status: MISS`.
+  `Vary: Origin`, and `CF-Cache-Status: MISS`. A second fresh browser context
+  received the same response from a Cloudflare `HIT` with the correct
+  `Access-Control-Allow-Origin` value, and the panel rendered.
 - GitHub Actions run
   [52415812124](https://github.com/louispaulet/YAHATVP/actions/runs/52415812124)
   passed its test, deployment-configuration, and deploy jobs for commit
