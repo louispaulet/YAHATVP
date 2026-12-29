@@ -14,6 +14,9 @@ recovery are documented in the
 
 ## Open work
 
+- [ ] Refresh the presidential-election page's declaration links and poll
+  trend when a newer snapshot or poll aggregation is reviewed; keep each
+  displayed source date explicit.
 - [ ] Label the one current legacy root-path declaration whose
   `ingestion_source` is null; its XML loads, but the detail page reports no
   source name. Infer the source only from the documented legacy object path.
@@ -44,6 +47,11 @@ recovery are documented in the
 
 ## Recent completed work
 
+- [x] Added the presidential-election page with a prominent French tricolor
+  navigation link, bilingual candidate summaries, poll-trend ordering, and
+  latest declaration links for the 10 matched names. Frontend tests passed
+  (49), the production build passed, and local Chrome checks covered four
+  responsive sizes.
 - [x] Fixed the analysis panel's CORS/cache failure. Originless requests no
   longer populate the shared one-week cache, and the frontend uses cache schema
   9. Local fixture-backed page and tests passed. Worker version
