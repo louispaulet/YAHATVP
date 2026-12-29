@@ -3,6 +3,30 @@
 The complete earlier release history is preserved in
 [`documentation_archive/20261121T192159Z_CHANGELOG.md`](documentation_archive/20261121T192159Z_CHANGELOG.md).
 
+## 2026-12-29 — Recheck public quality issue links
+
+### Changed
+
+- Rechecked all 15 declaration/source links in the public quality register.
+  Six rows with no link landing on an individual HATVP declaration are marked
+  `FIXED`; unresolved rows stay first, and fixed rows move to the bottom.
+- Added English and French copy explaining that `FIXED` can mean a declaration
+  was amended or is no longer online because it expired. Fixed rows no longer
+  show an open duration.
+
+### Verified
+
+- Four links still target individual declarations (two fiche pages and two
+  PDFs), one row has no direct link, one link serves the CSV, three links
+  return to the HATVP homepage, and seven return 404.
+- `make frontend-test` passed (49 tests and production build).
+- `make backend-test` passed (16 Worker tests, Worker typecheck, and 49 bridge
+  tests).
+- Published GitHub Pages commit `65b436b08df76e35f467b506e91aa53227148217`.
+  The custom domain served the new frontend bundle with the English and French
+  caveats; the Worker health route and overview, income, assets, declarations,
+  and search routes all returned HTTP 200.
+
 ## 2026-12-29 — Prevent CORS cache failures in analysis
 
 ### Changed

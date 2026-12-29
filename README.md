@@ -753,10 +753,14 @@ each asset once from the newest patrimonial declaration; and keeps earlier
 versions in expandable history. It defaults to Sébastien Lecornu and supports
 accent-insensitive name search. The static `/quality-issues`
 page backed by `src/data/qualityIssues.json`; this is a redacted register with
-only issue type, contact date, public HATVP link(s), and solved state. The page
-calculates each unresolved issue's open duration from its contact date and the
-current Europe/Madrid calendar date, displaying years, months, and days. The
-source CSVs and correspondence fields are not stored in the repository.
+only issue type, contact date, public HATVP link(s), and link-checked status.
+It lists unresolved issues first and marks an issue fixed when none of its
+links lands on an individual HATVP declaration; an issue without a direct link
+remains unresolved. A fixed status can mean the declaration was amended or is
+no longer online because it expired. The page calculates unresolved issues'
+open duration from their contact date and the current Europe/Madrid calendar
+date, displaying years, months, and days. The source CSVs and correspondence
+fields are not stored in the repository.
 
 ```text
 GitHub Pages React app

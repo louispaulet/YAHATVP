@@ -398,7 +398,7 @@
     "description": "Un registre public et expurgé des problèmes de qualité signalés à la HATVP. Il contient uniquement le type de problème, la date de contact, les liens publics de la HATVP et le statut de résolution.",
     "privacyNote": "Les e-mails, le contenu des messages et les réponses de la HATVP sont volontairement exclus de cette page.",
     "reported": "Problèmes signalés",
-    "solved": "Résolus",
+    "fixed": "Corrigés",
     "open": "Problèmes ouverts",
     "columns": {
       "issueType": "Type de problème",
@@ -410,7 +410,8 @@
     "openLink": "Ouvrir le lien",
     "noLink": "Aucun lien direct",
     "notSolved": "Non résolu",
-    "solvedLabel": "Résolu",
+    "fixedLabel": "CORRIGÉ",
+    "fixedNote": "CORRIGÉ peut signifier que la déclaration a été modifiée ou n’est plus en ligne parce qu’elle a expiré.",
     "durationUnits": {
       "year": "an",
       "years": "ans",

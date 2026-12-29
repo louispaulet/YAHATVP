@@ -19,7 +19,7 @@
     "declarationLinks": [
       "https://www.hatvp.fr/fiche-nominative/?declarant=kelyor-alain"
     ],
-    "solved": false
+    "solved": true
   },
   {
     "issueType": "Salary amount outlier",
@@ -37,7 +37,7 @@
     "declarationLinks": [
       "https://www.hatvp.fr/livraison/opendata/liste.csv"
     ],
-    "solved": false
+    "solved": true
   },
   {
     "issueType": "Birth date invalid or suspicious",
@@ -56,7 +56,7 @@
       "https://www.hatvp.fr/livraison/dossiers/botella-georges-di14584-epci-06.pdf",
       "https://www.hatvp.fr/livraison/dossiers/salmon-allen-dim27587-ctsp-987.pdf"
     ],
-    "solved": false
+    "solved": true
   },
   {
     "issueType": "Salary amount error",
@@ -65,7 +65,7 @@
       "https://www.hatvp.fr/livraison/dossiers/juglard-chantal-di16259-commune-argenteuil.pdf",
       "https://www.hatvp.fr/livraison/dossiers/vigier-jean-francois-di14463-epci-91.pdf"
     ],
-    "solved": false
+    "solved": true
   },
   {
     "issueType": "Birth date invalid or suspicious",
@@ -73,7 +73,7 @@
     "declarationLinks": [
       "https://www.hatvp.fr/livraison/dossiers/salmon-allen-dim27587-ctsp-987.pdf"
     ],
-    "solved": false
+    "solved": true
   },
   {
     "issueType": "Birth date invalid or suspicious",
@@ -81,6 +81,6 @@
     "declarationLinks": [
       "https://www.hatvp.fr/livraison/dossiers/keller-fabienne-dim33245-europe.pdf"
     ],
-    "solved": false
+    "solved": true
   }
 ]
