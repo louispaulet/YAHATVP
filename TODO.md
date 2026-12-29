@@ -44,6 +44,11 @@ recovery are documented in the
 
 ## Recent completed work
 
+- [x] Rechecked all 15 links in the public quality-issues register. Six rows
+  have no link landing on an individual HATVP declaration and are marked FIXED;
+  four remain Not solved, including one row with no direct link to verify. The
+  page sorts unresolved rows first, includes the amended-or-expired caveat, and
+  was published to GitHub Pages with HTTP 200 smoke checks.
 - [x] Fixed the analysis panel's CORS/cache failure. Originless requests no
   longer populate the shared one-week cache, and the frontend uses cache schema
   9. Local fixture-backed page and tests passed. Worker version

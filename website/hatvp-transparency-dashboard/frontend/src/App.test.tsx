@@ -274,13 +274,27 @@ describe("dashboard application", () => {
     expect(screen.getByText("Issues reported to HATVP.")).toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: "Issue type" })).toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: "Open for" })).toBeInTheDocument();
-    expect(screen.getAllByText("Not solved")).toHaveLength(10);
+    expect(screen.getAllByText("Not solved")).toHaveLength(4);
+    expect(screen.getAllByText("FIXED")).toHaveLength(6);
+    expect(screen.getByText("FIXED can mean that the declaration was amended or is no longer online because it expired.")).toBeInTheDocument();
+    expect(screen.getByText("Geographic department mismatch").closest("tr")).toHaveTextContent("FIXED");
+    expect(screen.getByText("Amount inconsistency across declarations").closest("tr")).toHaveTextContent("Not solved");
+    expect(screen.getByText("Amount inconsistency across declarations").closest("tr")).toHaveTextContent("No direct link");
+    expect(screen.getAllByRole("row").slice(1).map((row) => row.querySelector("td:nth-child(4)")?.textContent)).toEqual(["Not solved", "Not solved", "Not solved", "Not solved", "FIXED", "FIXED", "FIXED", "FIXED", "FIXED", "FIXED"]);
+    expect(screen.getAllByText("—")).toHaveLength(6);
     expect(screen.getByText("3 years, 1 month, 29 days")).toBeInTheDocument();
-    expect(screen.getAllByText("2 years, 1 month, 22 days")).toHaveLength(4);
-    expect(screen.getAllByText("0 days")).toHaveLength(2);
+    expect(screen.getAllByText("2 years, 1 month, 22 days")).toHaveLength(1);
+    expect(screen.getAllByText("3 years, 1 month, 28 days")).toHaveLength(2);
     expect(screen.getAllByRole("link", { name: "Open link" })[0]).toHaveAttribute("href", "https://www.hatvp.fr/fiche-nominative/?declarant=vigier-jean-francois-17617");
     expect(screen.getByRole("link", { name: "Data & methods" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Data quality" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("localizes the fixed status and its caveat in French", () => {
+    render(<MemoryRouter initialEntries={["/quality-issues"]}><App /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: "French" }));
+    expect(screen.getAllByText("CORRIGÉ")).toHaveLength(6);
+    expect(screen.getByText("CORRIGÉ peut signifier que la déclaration a été modifiée ou n’est plus en ligne parce qu’elle a expiré.")).toBeInTheDocument();
   });
 
   it("renders the pipeline health page", async () => {

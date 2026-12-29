@@ -398,7 +398,7 @@
     "description": "A public, redacted register of data-quality issues raised with HATVP. It contains only issue types, contact dates, public HATVP links, and resolution status.",
     "privacyNote": "Emails, message contents, and HATVP replies are intentionally excluded from this page.",
     "reported": "Issues reported",
-    "solved": "Solved",
+    "fixed": "Fixed",
     "open": "Open issues",
     "columns": {
       "issueType": "Issue type",
@@ -410,7 +410,8 @@
     "openLink": "Open link",
     "noLink": "No direct link",
     "notSolved": "Not solved",
-    "solvedLabel": "Solved",
+    "fixedLabel": "FIXED",
+    "fixedNote": "FIXED can mean that the declaration was amended or is no longer online because it expired.",
     "durationUnits": {
       "year": "year",
       "years": "years",
