@@ -88,6 +88,27 @@ def test_bridge_requires_bearer_token(monkeypatch):
     assert body(result)["error"]["code"] == "UNAUTHORIZED"
 
 
+def test_bridge_passes_publication_history_mode_to_simple_analysis(monkeypatch):
+    calls = []
+    monkeypatch.setenv("BRIDGE_TOKEN", "secret")
+    monkeypatch.setattr(
+        main,
+        "run_simple_analysis",
+        lambda include_history=False: calls.append(include_history) or ("{}", 200, {}),
+    )
+
+    result = main.dashboard(
+        request(
+            path="/v1/dashboard/simple-analysis",
+            headers=AUTH,
+            args={"includeHistory": "true"},
+        )
+    )
+
+    assert result[1] == 200
+    assert calls == [True]
+
+
 def test_bridge_returns_snapshot_version_from_success_state(monkeypatch):
     state_bytes = b'{"snapshot_date":"2026-08-18"}'
 

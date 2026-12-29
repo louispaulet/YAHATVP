@@ -37,6 +37,7 @@ def simple_analysis_payload(row: Any) -> dict[str, Any]:
     leaders = _json_object(row, "leaders_json")
     return {
         **snapshot_payload(row),
+        "includeHistory": bool(row_value(row, "include_history")),
         "referenceDate": leaders.get("reference_date"),
         "youngest": [_leader(item) for item in leaders.get("youngest", [])],
         "oldest": [_leader(item) for item in leaders.get("oldest", [])],

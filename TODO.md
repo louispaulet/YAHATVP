@@ -14,6 +14,10 @@ recovery are documented in the
 
 ## Open work
 
+- [ ] Reconcile the current HATVP `liste.csv` `open_data` index with
+  `merge/declarations.xml`. The current per-document Fabienne Keller file is
+  absent from the merged feed used by lifecycle status, so the latest-online
+  analysis cannot show that filing until the pipeline indexes it.
 - [ ] Label the one current legacy root-path declaration whose
   `ingestion_source` is null; its XML loads, but the detail page reports no
   source name. Infer the source only from the documented legacy object path.
@@ -46,10 +50,16 @@ recovery are documented in the
 
 - [x] Fixed the analysis panel's CORS/cache failure. Originless requests no
   longer populate the shared one-week cache, and the frontend uses cache schema
-  9. Local fixture-backed page and tests passed. Worker version
+  10. Local fixture-backed page and tests passed. Worker version
   `9fce2ac4-aaa3-45c2-aeb0-173cc2c8f15b` and the frontend are deployed; a fresh
   public page rendered the salary chart with HTTP 200. See the
   [CORS cache report](reports/03-validation/2026-12-29-dashboard-analysis-cors-cache.md).
+- [x] Made the Population & Pay analysis publication-aware. It defaults to
+  the latest currently online filing per normalized name, surname, and
+  birth day/month, with an unchecked option for earlier versions confirmed as
+  published. Root tests passed (196), frontend tests (49), Worker tests (16),
+  frontend build, Worker typecheck, and Ruff checks passed. The local preview
+  and pull request remain to be completed.
 - [x] Corrected the salary age-bin chart and its anomaly coverage. The actual
   65–69 spike was Richard Chemla's €9,857,616,834 income row, which now has
   active concatenated-value, implausible-amount, and year-over-year findings

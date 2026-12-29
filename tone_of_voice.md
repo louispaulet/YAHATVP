@@ -138,6 +138,12 @@ Identify the official HATVP publication separately from Wayback, GitHub, or
 other preserved historical copies. Call recovery data a preserved source or
 archive, not a new HATVP publication.
 
+When a view filters declaration versions, distinguish records present in the
+latest HATVP extract from earlier versions with evidence of a past HATVP
+publication. Use “previously published version” for the latter. An archived
+copy alone does not establish that HATVP published that version. When a view
+includes earlier versions, say that the same person may appear more than once.
+
 ## UI copy patterns
 
 ### Hero and section introductions

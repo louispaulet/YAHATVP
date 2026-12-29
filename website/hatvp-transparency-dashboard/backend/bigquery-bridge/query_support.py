@@ -46,6 +46,14 @@ def accent_fold(value: str) -> str:
     return f"REGEXP_REPLACE(NORMALIZE_AND_CASEFOLD({value}, NFD), r'\\p{{M}}', '')"
 
 
+def day_month_person_key(first_name: str, last_name: str, birth_date: str) -> str:
+    """Build a stable person key from normalized names and birth day/month."""
+
+    first = accent_fold(f"TRIM(COALESCE({first_name}, ''))")
+    last = accent_fold(f"TRIM(COALESCE({last_name}, ''))")
+    return f"CONCAT({first}, '|', {last}, '|', COALESCE(FORMAT_DATE('%d-%m', {birth_date}), ''))"
+
+
 def normalized_contains(field: str, term: str = "s.term") -> str:
     """Build a literal, accent-insensitive substring predicate."""
 
@@ -87,6 +95,7 @@ __all__ = [
     "accent_fold",
     "any_predicates",
     "dataset_prefix",
+    "day_month_person_key",
     "exists_text_match",
     "latest_cte",
     "normalized_contains",

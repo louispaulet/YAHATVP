@@ -48,7 +48,7 @@ export const highlights = {
 };
 
 export const simpleAnalysis = {
-  snapshotDate: "2026-08-18", generatedAt: "2026-08-18T08:00:00Z", referenceDate: "2026-08-18",
+  snapshotDate: "2026-08-18", generatedAt: "2026-08-18T08:00:00Z", includeHistory: false, referenceDate: "2026-08-18",
   youngest: [{ declarationUuid: "young", firstName: "Young", lastName: "Person", dateOfBirth: "2010-01-01", ageYears: 16, qualityStatus: "implausible", mandate: "Example", organ: "Example" }],
   oldest: [{ declarationUuid: "old", firstName: "Old", lastName: "Person", dateOfBirth: "1905-01-01", ageYears: 121, qualityStatus: "implausible", mandate: "Example", organ: "Example" }],
   ageBins: [{ label: "40–44", ageBinStart: 40, rows: 2, averageSalary: 20000, medianSalary: 15000 }],
@@ -83,7 +83,7 @@ const latestAssets = declaration("d832921b-f94c-4e3e-8a4a-34418517b4ac", "assets
 
 export const ageAnalysis = {
   snapshotDate: "2026-08-19", generatedAt: "2026-08-19T08:00:00Z",
-  person: { personKey: "sebastien|lecornu|1986-06-11", primaryUuid: latestInterest.declarationUuid, firstName: "Sébastien", lastName: "LECORNU", dateOfBirth: "1986-06-11", ageYears: 40, qualityStatus: "valid", declarationCount: 6 },
+  person: { personKey: "sebastien|lecornu|11-06", primaryUuid: latestInterest.declarationUuid, firstName: "Sébastien", lastName: "LECORNU", dateOfBirth: "1986-06-11", ageYears: 40, qualityStatus: "valid", declarationCount: 6 },
   matches: [],
   declarationContext: {
     interestCount: 3, assetCount: 3, latestInterest, latestAssets,

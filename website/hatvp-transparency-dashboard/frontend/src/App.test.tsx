@@ -45,7 +45,7 @@ describe("dashboard application", () => {
     window.localStorage?.clear();
     vi.stubGlobal("fetch", vi.fn().mockImplementation((url: string) => {
       const path = new URL(url).pathname;
-      const payload = path.endsWith("/version") ? snapshotVersion : path.endsWith("/overview") ? dashboard : path.endsWith("/health") ? health : path.endsWith("/income") ? income : path.endsWith("/assets") ? assets : path.endsWith("/gender") ? gender : path.endsWith("/highlights") ? highlights : path.endsWith("/search") ? search : path.endsWith("/simple-analysis") ? simpleAnalysis : path.endsWith("/age-analysis") ? ageAnalysis : path.includes("/declarations/") ? declaration : declarations;
+      const payload = path.endsWith("/version") ? snapshotVersion : path.endsWith("/overview") ? dashboard : path.endsWith("/health") ? health : path.endsWith("/income") ? income : path.endsWith("/assets") ? assets : path.endsWith("/gender") ? gender : path.endsWith("/highlights") ? highlights : path.endsWith("/search") ? search : path.endsWith("/simple-analysis") ? { ...simpleAnalysis, includeHistory: new URL(url).searchParams.get("includeHistory") === "true" } : path.endsWith("/age-analysis") ? ageAnalysis : path.includes("/declarations/") ? declaration : declarations;
       return Promise.resolve(new Response(JSON.stringify(payload), { status: 200 }));
     }));
   });
@@ -226,6 +226,8 @@ describe("dashboard application", () => {
     expect(screen.getByText("Young Person")).toBeInTheDocument();
     expect(screen.getByText("Salary distribution by age")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Average and median salary by five-year age bin" })).toBeInTheDocument();
+    const historyToggle = screen.getByRole("checkbox", { name: "Include earlier versions confirmed as published" });
+    expect(historyToggle).not.toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Exclude 0€ salary" })).toBeChecked();
     expect(screen.getByRole("img", { name: "Count of 0€ salary declarations by five-year age bin" })).toBeInTheDocument();
     expect(screen.getAllByText("Review: implausible").every((badge) => badge.classList.contains("break-words"))).toBe(true);
@@ -237,6 +239,13 @@ describe("dashboard application", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "Exclude 0€ salary" }));
     expect(screen.getByRole("checkbox", { name: "Exclude 0€ salary" })).not.toBeChecked();
     expect(screen.getByRole("img", { name: "Average and median salary by five-year age bin" })).toBeInTheDocument();
+    fireEvent.click(historyToggle);
+    expect(historyToggle).toBeChecked();
+    expect(await screen.findByText(/Also includes earlier versions with HATVP publication evidence/)).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: "Average and median salary by five-year age bin" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "French" }));
+    expect(screen.getByRole("checkbox", { name: "Inclure les versions antérieures dont la publication est confirmée" })).toBeChecked();
+    expect(screen.getByText(/Une personne peut donc apparaître plusieurs fois/)).toBeInTheDocument();
   });
 
   it("renders the Lecornu age and year analysis page", async () => {

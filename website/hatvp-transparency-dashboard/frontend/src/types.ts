@@ -97,6 +97,7 @@ export interface SimpleAnalysisLeader {
 export interface SimpleAnalysisResponse {
   snapshotDate: string | null;
   generatedAt: string;
+  includeHistory: boolean;
   referenceDate: string | null;
   youngest: SimpleAnalysisLeader[];
   oldest: SimpleAnalysisLeader[];

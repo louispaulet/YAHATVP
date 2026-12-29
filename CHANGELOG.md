@@ -3,6 +3,30 @@
 The complete earlier release history is preserved in
 [`documentation_archive/20261121T192159Z_CHANGELOG.md`](documentation_archive/20261121T192159Z_CHANGELOG.md).
 
+## 2026-12-29 — Scope age analysis to HATVP publication history
+
+### Changed
+
+- Group declarants by accent-insensitive first name, surname, and birth
+  day/month. The year is excluded so a corrected birth year stays attached to
+  the same person.
+- Make the Population & Pay view show each person’s latest currently online
+  filing by default. Add an unchecked option for earlier versions confirmed as
+  published by HATVP. Archive records without publication evidence stay out.
+- Apply the day/month key to declarant profiles and the “Most amended public
+  records” history. The latter counts only versions with HATVP publication
+  evidence.
+- Bump the dashboard cache schema to 10 and update the bilingual publication
+  scope copy and tone guidance.
+
+### Verified
+
+- Root tests passed (196), Ruff check and format passed, frontend tests passed
+  (49), frontend production build passed, Worker tests passed (16), and Worker
+  typecheck passed.
+- The local fixture-backed browser preview verified the default unchecked mode
+  and the opt-in history mode. This change has not been deployed.
+
 ## 2026-12-29 — Prevent CORS cache failures in analysis
 
 ### Changed

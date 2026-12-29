@@ -1,6 +1,6 @@
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Link } from "react-router-dom";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { fetchSimpleAnalysis } from "../api";
 import { formatCurrency, formatNumber } from "../formatters";
 import { ChartSkeleton, SliceError } from "../components/Feedback";
@@ -38,15 +38,26 @@ function SalaryChart({ bins, language, locale }: { bins: SalaryBin[]; language: 
 
 export function SimpleAnalysisPage() {
   const { language, locale } = useI18n();
+  const [includeHistory, setIncludeHistory] = useState(false);
   const [excludeZeroSalary, setExcludeZeroSalary] = useState(true);
-  const analysis = useResource(fetchSimpleAnalysis);
-  const data = analysis.data;
+  const loadAnalysis = useCallback((signal: AbortSignal) => fetchSimpleAnalysis(includeHistory, signal), [includeHistory]);
+  const analysis = useResource(loadAnalysis);
+  const data = analysis.data?.includeHistory === includeHistory ? analysis.data : null;
   const salaryBins = !data ? [] : excludeZeroSalary ? data.ageBins : data.ageBinsIncludingZero.length > 0 ? data.ageBinsIncludingZero : data.ageBins;
   return <div className="analysis-page mx-auto max-w-[90rem] px-5 py-10 lg:px-10 lg:py-14">
     {analysis.loading && <div className="space-y-6"><ChartSkeleton /><ChartSkeleton /></div>}
     {analysis.error && <SliceError onRetry={analysis.reload} />}
+    {data && <SnapshotContext snapshotDate={data.snapshotDate} generatedAt={data.generatedAt} language={language} labels={locale.snapshotContext} sourceScope={locale.snapshotContext.officialScope} className="mb-6" />}
+    <section className="mb-8 rounded-xl border border-slate-200 bg-surface-subtle p-4 sm:px-5" aria-label={locale.simpleAnalysis.publicationScope}>
+      <label className="analysis-toggle min-h-11">
+        <input type="checkbox" checked={includeHistory} onChange={(event) => setIncludeHistory(event.target.checked)} className="size-4 accent-[#0f3b78]" aria-describedby="publication-history-description" />
+        {locale.simpleAnalysis.includeHistory}
+      </label>
+      <p id="publication-history-description" className="mt-1 max-w-3xl text-sm leading-6 text-slate-500">
+        {includeHistory ? locale.simpleAnalysis.historyScopeActive : locale.simpleAnalysis.currentScopeActive}
+      </p>
+    </section>
     {data && <>
-      <SnapshotContext snapshotDate={data.snapshotDate} generatedAt={data.generatedAt} language={language} labels={locale.snapshotContext} sourceScope={locale.snapshotContext.officialScope} className="mb-6" />
       <section className="analysis-overview-grid border-b border-slate-200 pb-10 lg:gap-14">
         <div className="analysis-intro"><p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald">{locale.simpleAnalysis.eyebrow}</p><h1 className="mt-5 max-w-xl text-4xl font-black leading-[1.02] tracking-[-0.045em] text-[#102c57] sm:text-5xl lg:text-[3.6rem]">{locale.simpleAnalysis.title}</h1><p className="mt-6 max-w-lg text-base leading-7 text-slate-600">{locale.simpleAnalysis.description}</p><div className="mt-9 border-l-2 border-sky pl-4"><p className="text-sm font-bold text-ink">{locale.simpleAnalysis.reference}: {displayDate(data.referenceDate, language, locale.search.notAvailable)}</p><p className="mt-1 text-sm text-slate-500">{locale.simpleAnalysis.anomalyNote}</p></div></div>
         <section className="analysis-chart-hero" aria-labelledby="salary-by-age-heading"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#0f3b78]">{locale.simpleAnalysis.salaryEyebrow}</p><h2 id="salary-by-age-heading" className="mt-1 text-xl font-black tracking-tight text-ink">{locale.simpleAnalysis.salaryTitle}</h2></div><label className="analysis-toggle min-h-11"><input type="checkbox" checked={excludeZeroSalary} onChange={(event) => setExcludeZeroSalary(event.target.checked)} className="size-4 accent-[#0f3b78]" />{locale.simpleAnalysis.excludeZeroSalary}</label></div><p className="mt-4 max-w-2xl text-sm leading-6 text-slate-500">{locale.simpleAnalysis.salaryDescription}</p><p className="mt-2 max-w-2xl text-xs leading-5 text-slate-500">{locale.simpleAnalysis.ageFilterNote} {locale.simpleAnalysis.salaryMeasureNote}</p><p className="mt-2 text-xs font-semibold text-[#0f3b78]">{excludeZeroSalary ? locale.simpleAnalysis.zeroSalaryExcludedActive : locale.simpleAnalysis.zeroSalaryIncludedActive}</p>{salaryBins.length === 0 && <p className="py-8 text-sm text-slate-500">{locale.simpleAnalysis.emptySalary}</p>}{salaryBins.length > 0 && <><SalaryChart bins={salaryBins} language={language} locale={locale} /><details className="mt-4 rounded-xl border border-slate-200 bg-surface-subtle px-4 py-3"><summary className="cursor-pointer text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald">{locale.simpleAnalysis.chartDataDisclosure}</summary><ul className="mt-3 space-y-2 text-xs leading-5 text-slate-600">{salaryBins.map((bin) => <li key={bin.label} className="flex flex-wrap justify-between gap-3"><span>{bin.label}</span><span className="font-semibold">{locale.simpleAnalysis.average}: {formatCurrency(bin.averageSalary, language)} · {locale.simpleAnalysis.median}: {formatCurrency(bin.medianSalary, language)}</span></li>)}</ul></details></>}</section>

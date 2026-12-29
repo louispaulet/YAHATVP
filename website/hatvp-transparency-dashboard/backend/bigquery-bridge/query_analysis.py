@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from query_support import accent_fold, dataset_prefix, table
+from query_support import accent_fold, dataset_prefix, day_month_person_key, table
 
 
 def _age(reference: str, birth: str) -> str:
@@ -14,51 +14,59 @@ def _age(reference: str, birth: str) -> str:
     )
 
 
-def build_simple_analysis_query(project: str, dataset: str) -> str:
-    """Build the latest-snapshot leaderboard and salary age-bin query."""
+def build_simple_analysis_query(project: str, dataset: str, include_history: bool = False) -> str:
+    """Build current-public or confirmed-public-history age analysis SQL."""
 
     prefix = dataset_prefix(project, dataset)
-    declarations = table(prefix, "declarations")
-    people = table(prefix, "people")
-    incomes = table(prefix, "incomes")
+    declarations = f"{prefix}.silver_declarations"
+    people = f"{prefix}.silver_people"
+    incomes = f"{prefix}.silver_incomes"
+    person_key = day_month_person_key("p.prenom", "p.nom", "p.date_naissance_date")
+    publication_filter = (
+        "d.first_online_at IS NOT NULL" if include_history else "d.publication_status = 'online'"
+    )
+    current_leader_rank = (
+        ""
+        if include_history
+        else """
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY person_key
+    ORDER BY date_depot DESC,
+      IF(LOWER(COALESCE(declaration_modificative, 'false')) IN ('true', '1', 'oui'), 1, 0) DESC,
+      declaration_uuid DESC, bronze_record_key DESC
+  ) = 1"""
+    )
+    current_income_rank = "" if include_history else current_leader_rank
     current_age = _age("l.snapshot_date", "p.date_naissance_date")
-    normalized_first_name = accent_fold("COALESCE(p.prenom, '')")
-    normalized_last_name = accent_fold("COALESCE(p.nom, '')")
     return f"""WITH latest AS (
   SELECT MAX(snapshot_date) AS snapshot_date FROM {declarations}
+), published_declarations AS (
+  SELECT d.snapshot_date, d.bronze_record_key, d.declaration_uuid,
+    d.date_depot, d.declaration_modificative, d.declaration_type_id,
+    d.mandat_label, d.organ_label,
+    p.prenom, p.nom, p.date_naissance, p.date_naissance_date,
+    p.date_naissance_quality_status, ({current_age}) AS age_years,
+    {person_key} AS person_key
+  FROM {declarations} d
+  JOIN {people} p USING (snapshot_date, bronze_record_key, declaration_uuid)
+  CROSS JOIN latest l
+  WHERE d.snapshot_date = l.snapshot_date
+    AND d.ingestion_source = 'hatvp_website'
+    AND {publication_filter}
+    AND p.date_naissance_date IS NOT NULL
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY d.declaration_uuid
+    ORDER BY IF(d.publication_status = 'online', 1, 0) DESC,
+      d.source_snapshot_date DESC, d.bronze_record_key DESC
+  ) = 1
 ), people_base AS (
-  SELECT p.declaration_uuid, p.prenom, p.nom, p.date_naissance,
-    p.date_naissance_date, p.date_naissance_quality_status,
-    d.mandat_label, d.organ_label, ({current_age}) AS age_years
-  FROM {people} p
-  JOIN {declarations} d ON d.declaration_uuid = p.declaration_uuid
-    AND d.snapshot_date = p.snapshot_date
-  CROSS JOIN latest l
-  WHERE p.snapshot_date = l.snapshot_date
-    AND p.date_naissance_date IS NOT NULL
-  QUALIFY ROW_NUMBER() OVER (
-    PARTITION BY {normalized_first_name},
-      {normalized_last_name}, p.date_naissance_date
-    ORDER BY d.date_depot DESC, p.declaration_uuid
-  ) = 1
+  SELECT declaration_uuid, bronze_record_key, date_depot, declaration_modificative,
+    prenom, nom, date_naissance, date_naissance_date, date_naissance_quality_status,
+    mandat_label, organ_label, age_years, person_key
+  FROM published_declarations{current_leader_rank}
 ), latest_income_declarations AS (
-  SELECT p.snapshot_date, p.bronze_record_key, p.declaration_uuid,
-    p.date_naissance_date
-  FROM {people} p
-  JOIN {declarations} d USING (snapshot_date, bronze_record_key, declaration_uuid)
-  CROSS JOIN latest l
-  WHERE p.snapshot_date = l.snapshot_date
-    AND p.date_naissance_date IS NOT NULL
-    AND STARTS_WITH(UPPER(COALESCE(d.declaration_type_id, '')), 'DI')
-    AND COALESCE(d.active_in_gold, TRUE)
-    AND COALESCE(p.active_in_gold, TRUE)
-  QUALIFY ROW_NUMBER() OVER (
-    PARTITION BY {normalized_first_name}, {normalized_last_name}, p.date_naissance_date
-    ORDER BY d.date_depot DESC,
-      IF(LOWER(COALESCE(d.declaration_modificative, 'false')) IN ('true', '1', 'oui'), 1, 0) DESC,
-      IF(d.ingestion_source = 'hatvp_website', 1, 0) DESC,
-      d.declaration_uuid DESC, d.bronze_record_key DESC
-  ) = 1
+  SELECT * FROM published_declarations
+  WHERE STARTS_WITH(UPPER(COALESCE(declaration_type_id, '')), 'DI'){current_income_rank}
 ), active_income_anomalies AS (
   SELECT DISTINCT r.record_ref
   FROM {prefix}.anomaly_registry r CROSS JOIN latest l
@@ -82,7 +90,6 @@ def build_simple_analysis_query(project: str, dataset: str) -> str:
   WHERE i.snapshot_date = l.snapshot_date
     AND i.normalized_value IS NOT NULL
     AND COALESCE(i.metric_eligible, TRUE)
-    AND COALESCE(i.active_in_gold, TRUE)
     AND a.record_ref IS NULL
     AND p.date_naissance_date IS NOT NULL
     AND SAFE_CAST(i.income_year AS INT64) IS NOT NULL
@@ -129,6 +136,7 @@ def build_simple_analysis_query(project: str, dataset: str) -> str:
 )
 SELECT FORMAT_DATE('%Y-%m-%d', l.snapshot_date) AS snapshot_date,
   CURRENT_TIMESTAMP() AS generated_at,
+  {str(include_history).upper()} AS include_history,
   TO_JSON_STRING(STRUCT(
     FORMAT_DATE('%Y-%m-%d', l.snapshot_date) AS reference_date,
     ARRAY(SELECT AS STRUCT * FROM people_base ORDER BY age_years, nom, prenom LIMIT 10) AS youngest,
@@ -171,6 +179,7 @@ def build_age_analysis_query(project: str, dataset: str) -> str:
     last_name = accent_fold("COALESCE(p.nom, '')")
     full_name = accent_fold("CONCAT(COALESCE(p.prenom, ''), ' ', COALESCE(p.nom, ''))")
     group_name = accent_fold("CONCAT(COALESCE(prenom, ''), ' ', COALESCE(nom, ''))")
+    person_key = day_month_person_key("p.prenom", "p.nom", "p.date_naissance_date")
     event_age = _age("a.asset_event_date", "sp.date_naissance_date")
     return f"""WITH latest AS (
   SELECT MAX(snapshot_date) AS snapshot_date FROM {declarations}
@@ -183,9 +192,7 @@ def build_age_analysis_query(project: str, dataset: str) -> str:
     d.date_depot, d.declaration_modificative, d.declaration_type_id,
     d.declaration_type_label, d.mandat_label, d.organ_label,
     ({age_at_snapshot}) AS age_years,
-    CONCAT({first_name}, '|',
-      {last_name}, '|',
-      COALESCE(CAST(p.date_naissance_date AS STRING), '')) AS person_key
+    {person_key} AS person_key
   FROM {people} p
   JOIN {declarations} d USING (snapshot_date, bronze_record_key, declaration_uuid)
   CROSS JOIN latest l CROSS JOIN search s
@@ -193,16 +200,23 @@ def build_age_analysis_query(project: str, dataset: str) -> str:
     AND (STRPOS({first_name}, s.term) > 0
       OR STRPOS({last_name}, s.term) > 0
       OR STRPOS({full_name}, s.term) > 0)
-), person_groups AS (
-  SELECT person_key, ANY_VALUE(prenom) AS prenom, ANY_VALUE(nom) AS nom,
-    ANY_VALUE(date_naissance) AS date_naissance,
-    ANY_VALUE(date_naissance_date) AS date_naissance_date,
-    ANY_VALUE(date_naissance_quality_status) AS date_naissance_quality_status,
-    ANY_VALUE(age_years) AS age_years, COUNT(DISTINCT declaration_uuid) AS declaration_count,
-    MIN(declaration_uuid) AS primary_uuid,
+), person_group_stats AS (
+  SELECT person_key, COUNT(DISTINCT declaration_uuid) AS declaration_count,
     MAX(IF({group_name} = s.term, 1, 0)) AS exact_match
   FROM person_rows CROSS JOIN search s
   GROUP BY person_key
+), person_group_representatives AS (
+  SELECT * FROM person_rows
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY person_key ORDER BY date_depot DESC,
+      IF(LOWER(COALESCE(declaration_modificative, 'false')) IN ('true', '1', 'oui'), 1, 0) DESC,
+      declaration_uuid DESC, bronze_record_key DESC
+  ) = 1
+), person_groups AS (
+  SELECT r.person_key, r.prenom, r.nom, r.date_naissance, r.date_naissance_date,
+    r.date_naissance_quality_status, r.age_years, s.declaration_count,
+    r.declaration_uuid AS primary_uuid, s.exact_match
+  FROM person_group_representatives r JOIN person_group_stats s USING (person_key)
 ), selected_person AS (
   SELECT * FROM person_groups ORDER BY exact_match DESC, declaration_count DESC, person_key LIMIT 1
 ), declaration_rows AS (
@@ -235,8 +249,7 @@ def build_age_analysis_query(project: str, dataset: str) -> str:
       ELSE 'other' END AS declaration_family
   FROM {silver_people} p
   JOIN {silver_declarations} d USING (snapshot_date, bronze_record_key, declaration_uuid)
-  JOIN selected_person sp ON CONCAT({first_name}, '|', {last_name}, '|',
-      COALESCE(CAST(p.date_naissance_date AS STRING), '')) = sp.person_key
+  JOIN selected_person sp ON {person_key} = sp.person_key
   CROSS JOIN latest l
   WHERE p.snapshot_date = l.snapshot_date
   QUALIFY ROW_NUMBER() OVER (

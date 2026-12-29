@@ -61,10 +61,13 @@ const declaration = {
 const simpleAnalysis: SimpleAnalysisResponse = {
   snapshotDate: "2026-08-18",
   generatedAt: "2026-08-18T08:00:00Z",
+  includeHistory: false,
   referenceDate: "2026-08-18",
   youngest: [],
   oldest: [],
   ageBins: [],
+  ageBinsIncludingZero: [],
+  zeroSalaryBins: [],
 };
 
 const ageAnalysis: AgeAnalysisResponse = {
@@ -279,14 +282,19 @@ describe("dashboard Worker", () => {
     );
   });
 
-  it("proxies both analytical routes and forwards the declarant query", async () => {
+  it("forwards publication history mode to the analysis bridge", async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation((url) => {
       const target = typeof url === "string" ? url : url instanceof URL ? url.toString() : url.url;
       const payload = target.includes("age-analysis") ? ageAnalysis : simpleAnalysis;
       return Promise.resolve(new Response(JSON.stringify(payload), { status: 200 }));
     });
-    expect((await handleRequest(request("/api/dashboard/simple-analysis"), env, fetcher)).status).toBe(200);
+    expect((await handleRequest(request("/api/dashboard/simple-analysis?includeHistory=true"), env, fetcher)).status).toBe(200);
     expect((await handleRequest(request("/api/dashboard/age-analysis?q=Lecornu"), env, fetcher)).status).toBe(200);
+    expect(fetcher).toHaveBeenNthCalledWith(
+      1,
+      "https://bridge.example.test/v1/dashboard/simple-analysis?includeHistory=true",
+      expect.anything(),
+    );
     expect(fetcher).toHaveBeenLastCalledWith(
       "https://bridge.example.test/v1/dashboard/age-analysis?q=Lecornu",
       expect.anything(),

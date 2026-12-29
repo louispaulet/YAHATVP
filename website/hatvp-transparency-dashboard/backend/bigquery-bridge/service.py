@@ -80,11 +80,13 @@ def run_dashboard(view: str = "overview") -> tuple[str, int, dict[str, str]]:
         return response(error_payload("QUERY_FAILED", "Dashboard data is unavailable"), 502)
 
 
-def run_simple_analysis() -> tuple[str, int, dict[str, str]]:
-    """Return the latest DOB leaderboard and salary age-bin aggregates."""
+def run_simple_analysis(include_history: bool = False) -> tuple[str, int, dict[str, str]]:
+    """Return current-public or confirmed-public-history age aggregates."""
 
     try:
-        query = build_simple_analysis_query(os.environ["BQ_PROJECT_ID"], os.environ["BQ_DATASET"])
+        query = build_simple_analysis_query(
+            os.environ["BQ_PROJECT_ID"], os.environ["BQ_DATASET"], include_history
+        )
         rows = query_rows(query)
         if not rows or row_value(rows[0], "snapshot_date") is None:
             return response(error_payload("NO_DATA", "No dashboard snapshot is available"), 404)
