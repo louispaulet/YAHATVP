@@ -39,9 +39,10 @@ request without an `Origin` header. The data endpoint itself returned HTTP 200.
 - A local Vite page connected to the local Worker and fixture bridge. Both
   version and simple-analysis requests returned HTTP 200, the chart rendered,
   and the browser console had no page errors.
-- The local Wrangler runtime did not support the repository's configured
-  compatibility date of `2026-08-19`. Local end-to-end testing used the prior
-  day, `2026-08-18`, which the installed runtime supports.
+- The repository-pinned Wrangler 4.123 runtime could not run the configured
+  compatibility date `2026-08-19`. A local rerun with temporary Wrangler 4.177
+  used the exact configured date and rendered the chart with both API requests
+  returning HTTP 200. No dependency or lockfile change was needed.
 - Worker version `9fce2ac4-aaa3-45c2-aeb0-173cc2c8f15b` and the frontend were
   deployed. A request immediately after the GitHub Pages publish still received
   the old HTML from the Pages edge cache. A fresh browser context then loaded
