@@ -3,6 +3,26 @@
 The complete earlier release history is preserved in
 [`documentation_archive/20261121T192159Z_CHANGELOG.md`](documentation_archive/20261121T192159Z_CHANGELOG.md).
 
+## 2026-12-29 — Add presidential election declaration page
+
+### Changed
+
+- Added a bilingual presidential-election page between Snapshot and What
+  stands out, with a prominent French tricolor navigation link.
+- Listed the 12 supplied names in the order of the Dec 17 first-round poll
+  trend, with an explicit caveat that intentions are not a forecast or win
+  probability. Added the Dec 29 declaration counts and latest record links for
+  the 10 matched names; the two unmatched names have clear empty states.
+- Recorded a follow-up in `TODO.md` to refresh links and poll dates when newer
+  source snapshots are reviewed.
+
+### Verified
+
+- Frontend tests passed (49) and the production build passed. Local Chrome
+  checks covered 1440 × 1024, 1024 × 768, 390 × 844, and 320 × 844; the document
+  width matched each viewport, all 12 cards fit at 320px, and the page console
+  had no errors or warnings. Vite still reports its main-chunk size advisory.
+
 ## 2026-12-29 — Prevent CORS cache failures in analysis
 
 ### Changed

@@ -9,6 +9,7 @@ import { ExplorePage } from "./pages/ExplorePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { QualityIssuesPage } from "./pages/QualityIssuesPage";
 import { PipelineHealthPage } from "./pages/PipelineHealthPage";
+import { PresidentialElectionPage } from "./pages/PresidentialElectionPage";
 import { SearchPage } from "./pages/SearchPage";
 import { SimpleAnalysisPage } from "./pages/SimpleAnalysisPage";
 
@@ -18,6 +19,7 @@ export function App() {
       <Layout>
         <Routes>
           <Route path="/" element={<DashboardPage />} />
+          <Route path="/presidential-election" element={<PresidentialElectionPage />} />
           <Route path="/search" element={<SearchPage />} />
           <Route path="/declarations/:uuid" element={<DeclarationPage />} />
           <Route path="/explore" element={<ExplorePage />} />

@@ -219,6 +219,25 @@ describe("dashboard application", () => {
     expect(screen.getByRole("link", { name: "Open latest declaration" })).toHaveAttribute("href", "/declarations/fixture-uuid-1");
   });
 
+  it("orders the presidential candidate list by poll trend and links each matched latest declaration", async () => {
+    render(<MemoryRouter initialEntries={["/presidential-election"]}><App /></MemoryRouter>);
+    expect(screen.getByRole("heading", { name: "Declarations behind the names in the race" })).toBeInTheDocument();
+    const sectionLinks = [...screen.getByRole("navigation", { name: "Section navigation" }).querySelectorAll("a")].map((link) => link.textContent?.trim());
+    expect(sectionLinks).toEqual(["Snapshot", "Presidential election 2027", "What stands out", "Population & pay"]);
+    expect(screen.getAllByRole("link", { name: /Open declaration:/ })).toHaveLength(10);
+    expect(screen.getByRole("link", { name: "Open declaration: Marine Le Pen" })).toHaveAttribute("href", "/declarations/20d15cdd-6a8d-4252-b04f-762c97dc2bd2");
+    expect(screen.getByRole("link", { name: "Open declaration: Jean-Luc Mélenchon" })).toHaveAttribute("href", "/declarations/668445ec-2da8-4b1d-9c01-326078ebdfdd");
+    expect(screen.getAllByText("No matching declaration found in this snapshot.")).toHaveLength(2);
+    expect(screen.getByText("Not included in this trend")).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toEqual([
+      "Marine Le Pen", "Jean-Luc Mélenchon", "David Lisnard", "Raphaël Glucksmann", "Édouard Philippe", "Gabriel Attal", "Bruno Retailleau", "Dominique de Villepin", "Fabien Roussel", "Nicolas Dupont-Aignan", "Nathalie Arthaud", "Xavier Bertrand",
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "French" }));
+    expect(screen.getByRole("heading", { name: "Les déclarations derrière les noms de la course" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Présidentielle 2027" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Consulter la tendance et la méthode" })).toHaveAttribute("href", "https://sondage-presidentielle.fr/");
+  });
+
   it("renders the simple DOB and salary analysis page", async () => {
     render(<MemoryRouter initialEntries={["/analysis"]}><App /></MemoryRouter>);
     expect(await screen.findByText("Age, pay, and the shape of the dataset.")).toBeInTheDocument();

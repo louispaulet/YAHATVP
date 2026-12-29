@@ -8,10 +8,10 @@ import { useI18n } from "../context/I18nContext";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 type SectionKey = "explore" | "declarations" | "data";
-type ChildLink = { to: string; label: string; end?: boolean };
+type ChildLink = { to: string; label: string; end?: boolean; frenchFlag?: boolean };
 
 function sectionForPath(pathname: string): SectionKey | null {
-  if (pathname === "/" || pathname.startsWith("/explore") || pathname.startsWith("/analysis")) return "explore";
+  if (pathname === "/" || pathname.startsWith("/explore") || pathname.startsWith("/analysis") || pathname.startsWith("/presidential-election")) return "explore";
   if (pathname.startsWith("/search") || pathname.startsWith("/age-analysis") || pathname.startsWith("/declarations/")) return "declarations";
   if (pathname.startsWith("/about") || pathname.startsWith("/quality-issues") || pathname.startsWith("/pipeline-health")) return "data";
   return null;
@@ -27,6 +27,10 @@ function childClass({ isActive }: { isActive: boolean }): string {
   return isActive
     ? "relative px-1 py-1.5 text-xs font-bold text-emerald transition after:absolute after:inset-x-1 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-emerald focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-emerald"
     : "relative px-1 py-1.5 text-xs font-semibold text-slate-500 transition hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-emerald";
+}
+
+function electionClass(isActive: boolean): string {
+  return `relative inline-flex min-h-9 items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-extrabold shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-emerald ${isActive ? "border-emerald bg-white text-ink ring-2 ring-emerald/15" : "border-slate-300 bg-white text-ink hover:border-emerald/60"}`;
 }
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -45,6 +49,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const childrenBySection: Record<SectionKey, ChildLink[]> = {
     explore: [
       { to: "/", label: locale.nav.snapshot, end: true },
+      { to: "/presidential-election", label: locale.nav.presidentialElection, frenchFlag: true },
       { to: "/explore", label: locale.nav.highlights },
       { to: "/analysis", label: locale.nav.populationPay },
     ],
@@ -73,7 +78,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </nav>
           <div className="ml-auto shrink-0"><LanguageSwitcher /></div>
         </div>
-        {currentSection && <div className="border-t border-slate-200/60 bg-canvas/60"><nav aria-label={locale.nav.sectionLabel} className="mx-auto flex max-w-7xl flex-wrap gap-x-5 gap-y-1 px-5 py-2 lg:px-8">{childrenBySection[currentSection].map((child) => <NavLink key={child.to} to={child.to} end={child.end} className={childClass}>{child.label}</NavLink>)}</nav></div>}
+        {currentSection && <div className="border-t border-slate-200/60 bg-canvas/60"><nav aria-label={locale.nav.sectionLabel} className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-2 px-5 py-2 lg:px-8">{childrenBySection[currentSection].map((child) => <NavLink key={child.to} to={child.to} end={child.end} className={({ isActive }) => child.frenchFlag ? electionClass(isActive) : childClass({ isActive })}>{child.frenchFlag && <span aria-hidden="true" className="flex h-5 w-6 overflow-hidden rounded-sm border border-slate-200 shadow-inner"><span className="w-1/3 bg-[#000091]" /><span className="w-1/3 bg-white" /><span className="w-1/3 bg-[#e1000f]" /></span>}{child.label}</NavLink>)}</nav></div>}
       </header>
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">{children}</main>
       <footer className="mt-auto border-t border-slate-200/80">

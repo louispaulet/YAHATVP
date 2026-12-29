@@ -1,3 +1,26 @@
+## 2026-12-29 — Presidential election candidate page
+
+**Implementation evidence**
+
+- Local Chrome preview checked the French tricolor navigation link between
+  Snapshot and What stands out, the dated declaration and poll context, and
+  the two-column candidate cards. The declaration links resolve to the
+  snapshot's latest known IDs for the 10 matched names.
+- Captured and inspected the page at 1440 × 1024 and 1024 × 768 in English,
+  and at 390 × 844 and 320 × 844 in French.
+
+**Responsive and interaction checks**
+
+- Document width equalled the viewport at all four sizes. At 320px, each of
+  the 12 candidate cards measured 278px wide with no internal horizontal
+  overflow; French headings and navigation wrapped without clipping.
+- The flag button remains a named text link with decorative tricolor stripes.
+  The local browser console had no errors or warnings.
+- Frontend tests passed (49) and the TypeScript/Vite production build passed.
+  Vite reports a main-chunk size advisory above 500 kB.
+
+final result: passed
+
 **Findings**
 
 - No actionable P0, P1, or P2 fidelity issues remain.
