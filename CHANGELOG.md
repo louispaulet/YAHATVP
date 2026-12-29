@@ -14,6 +14,8 @@ The complete earlier release history is preserved in
 - Bumped the frontend cache schema from 8 to 9 to bypass the stale response.
 - Documented the diagnosis and local/production checks in the
   [analysis CORS cache report](reports/03-validation/2026-12-29-dashboard-analysis-cors-cache.md).
+- Added an end-to-end incident timeline and troubleshooting checklist in the
+  [analysis chart and deployment report](reports/03-validation/2026-12-29-analysis-chart-and-deployment-incident.md).
 
 ### Verified
 
