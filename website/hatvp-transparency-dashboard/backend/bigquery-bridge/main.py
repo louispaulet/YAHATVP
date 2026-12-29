@@ -104,7 +104,10 @@ def dashboard_route(request: Any) -> tuple[str, int, dict[str, str]]:
             return response(error_payload("INVALID_QUERY", "Search term is too long"), 400)
         return run_age_analysis(search_term)
     if dashboard_view(request) == "simple-analysis":
-        return run_simple_analysis()
+        include_history = (
+            str(getattr(request, "args", {}).get("includeHistory", "false")).casefold() == "true"
+        )
+        return run_simple_analysis(include_history)
     if dashboard_view(request) == "version":
         return run_version()
     if dashboard_view(request) == "highlights":

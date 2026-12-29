@@ -11,7 +11,7 @@ import type {
 } from "./types";
 
 const DEFAULT_API_URL = "http://localhost:8787";
-const DASHBOARD_SCHEMA = "9";
+const DASHBOARD_SCHEMA = "10";
 let snapshotVersionRequest: Promise<{ snapshotDate: string; cacheVersion: string }> | null = null;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -78,7 +78,8 @@ function isDeclarationResponse(value: unknown): value is DashboardDeclarationRes
 }
 
 function isSimpleAnalysisResponse(value: unknown): value is SimpleAnalysisResponse {
-  return isMeta(value) && Array.isArray(value.youngest) && Array.isArray(value.oldest)
+  return isMeta(value) && typeof value.includeHistory === "boolean"
+    && Array.isArray(value.youngest) && Array.isArray(value.oldest)
     && Array.isArray(value.ageBins) && Array.isArray(value.ageBinsIncludingZero)
     && Array.isArray(value.zeroSalaryBins);
 }
@@ -186,8 +187,8 @@ export function fetchDeclaration(uuid: string, signal?: AbortSignal): Promise<Da
   return fetchJson(`/api/dashboard/declarations/${encodeURIComponent(uuid)}?schema=${DASHBOARD_SCHEMA}`, isDeclarationResponse, signal);
 }
 
-export function fetchSimpleAnalysis(signal?: AbortSignal): Promise<SimpleAnalysisResponse> {
-  return fetchSnapshotJson(`/api/dashboard/simple-analysis?schema=${DASHBOARD_SCHEMA}`, isSimpleAnalysisResponse, signal);
+export function fetchSimpleAnalysis(includeHistory = false, signal?: AbortSignal): Promise<SimpleAnalysisResponse> {
+  return fetchSnapshotJson(`/api/dashboard/simple-analysis?schema=${DASHBOARD_SCHEMA}&includeHistory=${includeHistory}`, isSimpleAnalysisResponse, signal);
 }
 
 export function fetchAgeAnalysis(query: string, signal?: AbortSignal): Promise<AgeAnalysisResponse> {

@@ -76,6 +76,10 @@ def test_highlights_query_is_fixed_source_linked_and_ranks_misc_assets():
     assert "h.previous_year = h.income_year - 1" in query
     assert "h.review_required OR h.previous_review_required" in query
     assert "p.date_naissance_date" in query
+    assert "FORMAT_DATE('%d-%m', p.date_naissance_date)" in query
+    assert "d.first_online_at IS NOT NULL" in query
+    assert "d.ingestion_source = 'hatvp_website'" in query
+    assert "CAST(p.date_naissance_date AS STRING)" not in query
     assert "adresse_" not in query and "telephone" not in query and "email" not in query
 
 

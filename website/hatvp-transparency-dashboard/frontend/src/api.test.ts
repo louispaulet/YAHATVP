@@ -20,8 +20,8 @@ describe("dashboard API client", () => {
 
     await expect(fetchOverview()).resolves.toEqual(response);
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      "http://localhost:8787/api/dashboard/version?schema=9",
-      `http://localhost:8787/api/dashboard/overview?schema=9&snapshot=2026-08-18&version=${cacheVersion}`,
+      "http://localhost:8787/api/dashboard/version?schema=10",
+      `http://localhost:8787/api/dashboard/overview?schema=10&snapshot=2026-08-18&version=${cacheVersion}`,
     ]);
     expect(fetchMock.mock.calls[0][1]).toEqual(expect.objectContaining({ cache: "no-store" }));
   });
@@ -37,10 +37,10 @@ describe("dashboard API client", () => {
     await expect(fetchAssets()).resolves.toEqual(response);
     expect(fetchMock).toHaveBeenCalledTimes(4);
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      "http://localhost:8787/api/dashboard/version?schema=9",
-      `http://localhost:8787/api/dashboard/income?schema=9&snapshot=2026-08-18&version=${cacheVersion}`,
-      "http://localhost:8787/api/dashboard/version?schema=9",
-      `http://localhost:8787/api/dashboard/assets?schema=9&snapshot=2026-08-18&version=${cacheVersion}`,
+      "http://localhost:8787/api/dashboard/version?schema=10",
+      `http://localhost:8787/api/dashboard/income?schema=10&snapshot=2026-08-18&version=${cacheVersion}`,
+      "http://localhost:8787/api/dashboard/version?schema=10",
+      `http://localhost:8787/api/dashboard/assets?schema=10&snapshot=2026-08-18&version=${cacheVersion}`,
     ]);
   });
 
@@ -57,7 +57,7 @@ describe("dashboard API client", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(fetchHealth()).resolves.toEqual(response);
-    expect(fetchMock).toHaveBeenCalledWith("http://localhost:8787/api/dashboard/health?schema=9", expect.objectContaining({ cache: "no-store" }));
+    expect(fetchMock).toHaveBeenCalledWith("http://localhost:8787/api/dashboard/health?schema=10", expect.objectContaining({ cache: "no-store" }));
   });
 
   it("loads the gender slice", async () => {
@@ -79,13 +79,13 @@ describe("dashboard API client", () => {
 
     await expect(fetchHighlights()).resolves.toEqual(response);
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      "http://localhost:8787/api/dashboard/version?schema=9",
-      `http://localhost:8787/api/dashboard/highlights?schema=9&snapshot=2026-08-18&version=${cacheVersion}`,
+      "http://localhost:8787/api/dashboard/version?schema=10",
+      `http://localhost:8787/api/dashboard/highlights?schema=10&snapshot=2026-08-18&version=${cacheVersion}`,
     ]);
   });
 
   it("loads both analysis slices with the expected query", async () => {
-    const simple = { snapshotDate: "2026-08-18", generatedAt: "now", referenceDate: "2026-08-18", youngest: [], oldest: [], ageBins: [], ageBinsIncludingZero: [], zeroSalaryBins: [] };
+    const simple = { snapshotDate: "2026-08-18", generatedAt: "now", includeHistory: false, referenceDate: "2026-08-18", youngest: [], oldest: [], ageBins: [], ageBinsIncludingZero: [], zeroSalaryBins: [] };
     const age = { snapshotDate: "2026-08-18", generatedAt: "now", person: {}, matches: [], declarationContext: { interestCount: 0, assetCount: 0, history: [] }, incomeByYear: [], assetInventory: [] };
     const fetchMock = vi.fn().mockImplementation((url: string) => Promise.resolve(new Response(JSON.stringify(
       url.includes("/version") ? snapshotVersion : url.includes("simple-analysis") ? simple : age,
@@ -95,15 +95,32 @@ describe("dashboard API client", () => {
     await expect(fetchSimpleAnalysis()).resolves.toEqual(simple);
     await expect(fetchAgeAnalysis("Sébastien Lecornu")).resolves.toEqual(age);
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      "http://localhost:8787/api/dashboard/version?schema=9",
-      `http://localhost:8787/api/dashboard/simple-analysis?schema=9&snapshot=2026-08-18&version=${cacheVersion}`,
-      "http://localhost:8787/api/dashboard/age-analysis?q=S%C3%A9bastien%20Lecornu&schema=9",
+      "http://localhost:8787/api/dashboard/version?schema=10",
+      `http://localhost:8787/api/dashboard/simple-analysis?schema=10&includeHistory=false&snapshot=2026-08-18&version=${cacheVersion}`,
+      "http://localhost:8787/api/dashboard/age-analysis?q=S%C3%A9bastien%20Lecornu&schema=10",
+    ]);
+  });
+
+  it("uses a separate snapshot cache URL for confirmed publication history", async () => {
+    const current = { snapshotDate: "2026-08-18", generatedAt: "now", includeHistory: false,
+      referenceDate: "2026-08-18", youngest: [], oldest: [], ageBins: [],
+      ageBinsIncludingZero: [], zeroSalaryBins: [] };
+    const history = { ...current, includeHistory: true };
+    const fetchMock = vi.fn().mockImplementation((url: string) => Promise.resolve(new Response(JSON.stringify(
+      url.includes("/version") ? snapshotVersion : url.includes("includeHistory=true") ? history : current,
+    ), { status: 200 })));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(fetchSimpleAnalysis(true)).resolves.toEqual(history);
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      "http://localhost:8787/api/dashboard/version?schema=10",
+      `http://localhost:8787/api/dashboard/simple-analysis?schema=10&includeHistory=true&snapshot=2026-08-18&version=${cacheVersion}`,
     ]);
   });
 
   it("rotates summary cache URLs when published state changes on the same date", async () => {
     const simple = {
-      snapshotDate: "2026-08-18", generatedAt: "now", referenceDate: "2026-08-18",
+      snapshotDate: "2026-08-18", generatedAt: "now", includeHistory: false, referenceDate: "2026-08-18",
       youngest: [], oldest: [], ageBins: [], ageBinsIncludingZero: [], zeroSalaryBins: [],
     };
     let version = 0;
@@ -121,10 +138,10 @@ describe("dashboard API client", () => {
     await fetchSimpleAnalysis();
 
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      "http://localhost:8787/api/dashboard/version?schema=9",
-      `http://localhost:8787/api/dashboard/simple-analysis?schema=9&snapshot=2026-08-18&version=${cacheVersion}`,
-      "http://localhost:8787/api/dashboard/version?schema=9",
-      `http://localhost:8787/api/dashboard/simple-analysis?schema=9&snapshot=2026-08-18&version=${"b".repeat(64)}`,
+      "http://localhost:8787/api/dashboard/version?schema=10",
+      `http://localhost:8787/api/dashboard/simple-analysis?schema=10&includeHistory=false&snapshot=2026-08-18&version=${cacheVersion}`,
+      "http://localhost:8787/api/dashboard/version?schema=10",
+      `http://localhost:8787/api/dashboard/simple-analysis?schema=10&includeHistory=false&snapshot=2026-08-18&version=${"b".repeat(64)}`,
     ]);
   });
 
@@ -137,8 +154,8 @@ describe("dashboard API client", () => {
     await expect(fetchSearch("historical declaration")).resolves.toEqual(search);
     await expect(fetchDeclaration("fixture-uuid")).resolves.toEqual(declaration);
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      "http://localhost:8787/api/dashboard/search?q=historical%20declaration&schema=9",
-      "http://localhost:8787/api/dashboard/declarations/fixture-uuid?schema=9",
+      "http://localhost:8787/api/dashboard/search?q=historical%20declaration&schema=10",
+      "http://localhost:8787/api/dashboard/declarations/fixture-uuid?schema=10",
     ]);
   });
 

@@ -152,7 +152,9 @@ function isDashboardDeclarationResponse(value: unknown): value is DashboardDecla
 
 function isDashboardSimpleAnalysisResponse(value: unknown): value is SimpleAnalysisResponse {
   if (!isRecord(value) || typeof value.generatedAt !== "string") return false;
-  return Array.isArray(value.youngest) && Array.isArray(value.oldest) && Array.isArray(value.ageBins);
+  return typeof value.includeHistory === "boolean" && Array.isArray(value.youngest)
+    && Array.isArray(value.oldest) && Array.isArray(value.ageBins)
+    && Array.isArray(value.ageBinsIncludingZero) && Array.isArray(value.zeroSalaryBins);
 }
 
 function isDashboardAgeAnalysisResponse(value: unknown): value is AgeAnalysisResponse {
@@ -254,7 +256,11 @@ export async function handleRequest(
           : slicePath.endsWith("/age-analysis")
             ? isDashboardAgeAnalysisResponse
         : isDashboardBreakdownResponse;
-    const search = slicePath.endsWith("/search") || slicePath.endsWith("/age-analysis") ? new URL(request.url).search : "";
+    const search = slicePath.endsWith("/search") || slicePath.endsWith("/age-analysis")
+      ? url.search
+      : slicePath.endsWith("/simple-analysis")
+        ? `?includeHistory=${url.searchParams.get("includeHistory") === "true"}`
+        : "";
     const snapshot = url.searchParams.get("snapshot") ?? "";
     const version = url.searchParams.get("version") ?? "";
     const hasAllowedOrigin = allowedOrigin(request, env) !== null;

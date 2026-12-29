@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from query_support import accent_fold, dataset_prefix
+from query_support import accent_fold, dataset_prefix, day_month_person_key
 
 
 def build_highlights_query(project: str, dataset: str) -> str:
@@ -16,6 +16,7 @@ def build_highlights_query(project: str, dataset: str) -> str:
     anomaly_registry = f"{prefix}.anomaly_registry"
     silver_declarations = f"{prefix}.silver_declarations"
     silver_people = f"{prefix}.silver_people"
+    filing_person_key = day_month_person_key("p.prenom", "p.nom", "p.date_naissance_date")
     return f"""WITH latest AS (
   SELECT MAX(snapshot_date) AS snapshot_date FROM {gold_declarations}
 ), current_declarations AS (
@@ -113,19 +114,20 @@ def build_highlights_query(project: str, dataset: str) -> str:
   ORDER BY a.normalized_value DESC, a.declaration_uuid, COALESCE(a.asset_name, '')
   LIMIT 10
 ), silver_filings AS (
-  SELECT CONCAT({accent_fold("COALESCE(p.prenom, '')")}, '|',
-      {accent_fold("COALESCE(p.nom, '')")}, '|',
-      CAST(p.date_naissance_date AS STRING)) AS person_key,
+  SELECT {filing_person_key} AS person_key,
     d.declaration_uuid, d.date_depot,
     d.declaration_modificative, d.mandat_label, p.prenom, p.nom
   FROM {silver_declarations} d
   JOIN {silver_people} p USING (snapshot_date, bronze_record_key, declaration_uuid)
   CROSS JOIN latest l
   WHERE d.snapshot_date = l.snapshot_date
+    AND d.ingestion_source = 'hatvp_website'
+    AND d.first_online_at IS NOT NULL
     AND p.date_naissance_date IS NOT NULL
     AND (NULLIF(TRIM(p.prenom), '') IS NOT NULL OR NULLIF(TRIM(p.nom), '') IS NOT NULL)
   QUALIFY ROW_NUMBER() OVER (
-    PARTITION BY d.declaration_uuid ORDER BY d.date_depot DESC, d.bronze_record_key DESC
+    PARTITION BY d.declaration_uuid ORDER BY d.date_depot DESC,
+      d.source_snapshot_date DESC, d.bronze_record_key DESC
   ) = 1
 ), amended_records AS (
   SELECT person_key, ANY_VALUE(prenom) AS prenom, ANY_VALUE(nom) AS nom,
